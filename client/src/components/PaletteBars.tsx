@@ -60,18 +60,14 @@ export function PalettePreview({
 
 interface InteractivePaletteProps {
   colors: string[];
-  selected: number;
   locked: boolean[];
-  onSelect: (index: number) => void;
   onToggleLock: (index: number) => void;
   onCopy: (hex: string) => void;
 }
 
 export function InteractivePalette({
   colors,
-  selected,
   locked,
-  onSelect,
   onToggleLock,
   onCopy,
 }: InteractivePaletteProps) {
@@ -86,18 +82,7 @@ export function InteractivePalette({
         const tone = readableOn(hex);
         const isLocked = Boolean(locked[index]);
         return (
-          <div
-            key={index}
-            className={`gen-bar${selected === index ? ' is-selected' : ''}`}
-            style={{ background: hex }}
-          >
-            <button
-              type="button"
-              className="gen-bar-select"
-              onClick={() => onSelect(index)}
-              aria-label={`Select color ${index + 1}, ${hex}`}
-              aria-pressed={selected === index}
-            />
+          <div key={index} className="gen-bar" style={{ background: hex }}>
             <span className="gen-bar-index" style={{ color: tone.text }} aria-hidden="true">
               {String(index + 1).padStart(2, '0')}
             </span>

@@ -46,7 +46,6 @@ export function PaletteGenerator({ studio = false }: PaletteGeneratorProps) {
   const initial = useMemo(() => parsePaletteParam(searchParams.get('p')) ?? freshColors(), []);
   const [colors, setColors] = useState<string[]>(initial);
   const [locked, setLocked] = useState<boolean[]>(() => initial.map(() => false));
-  const [selected, setSelected] = useState(0);
   const [mode, setMode] = useState<GenMode>('balanced');
   const [saveOpen, setSaveOpen] = useState(false);
   const saveIntentHandled = useRef(false);
@@ -198,9 +197,7 @@ export function PaletteGenerator({ studio = false }: PaletteGeneratorProps) {
 
         <InteractivePalette
           colors={colors}
-          selected={selected}
           locked={locked}
-          onSelect={setSelected}
           onToggleLock={toggleLock}
           onCopy={handleCopy}
         />
