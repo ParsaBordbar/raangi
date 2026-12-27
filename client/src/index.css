@@ -4788,6 +4788,7 @@ dialog.modal::backdrop {
   }
 
   .search-box {
+    flex: none;
     max-width: none;
     width: 100%;
   }
