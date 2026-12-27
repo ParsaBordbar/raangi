@@ -4,7 +4,7 @@ import { ArrowUpRight, Plus } from '@phosphor-icons/react';
 import type { ColorItem, Meta } from '../types';
 import { api, ApiError } from '../lib/api';
 import { errorMessage } from '../lib/color';
-import { usePageTitle } from '../lib/hooks';
+import { useDebouncedQuery, usePageTitle } from '../lib/hooks';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { FilterControls } from '../components/FilterControls';
@@ -29,18 +29,6 @@ export function ColorsPage() {
   const requestedHex = /^[0-9A-F]{6}$/.test(rawHex) ? rawHex : null;
   const addRequested = searchParams.get('add') === '1';
 
-  const [query, setQuery] = useState(qParam);
-  const [meta, setMeta] = useState<Meta | null>(null);
-  const [items, setItems] = useState<ColorItem[]>([]);
-  const [total, setTotal] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [error, setError] = useState('');
-  const [reloadKey, setReloadKey] = useState(0);
-  const [activeColor, setActiveColor] = useState<ColorItem | null>(null);
-  const [addOpen, setAddOpen] = useState(false);
-  const [likeBusy, setLikeBusy] = useState<string | null>(null);
-
   const updateParams = useCallback(
     (patch: Record<string, string | null>) => {
       setSearchParams(
@@ -58,18 +46,21 @@ export function ColorsPage() {
     [setSearchParams]
   );
 
-  useEffect(() => {
-    setQuery(qParam);
-  }, [qParam]);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      const trimmed = query.trim();
-      if (trimmed === qParam) return;
-      updateParams({ q: trimmed || null });
-    }, 320);
-    return () => window.clearTimeout(timer);
-  }, [qParam, query, updateParams]);
+  const commitQuery = useCallback(
+    (value: string) => updateParams({ q: value || null }),
+    [updateParams]
+  );
+  const { query, setQuery, submit: applySearch } = useDebouncedQuery(qParam, commitQuery);
+  const [meta, setMeta] = useState<Meta | null>(null);
+  const [items, setItems] = useState<ColorItem[]>([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [error, setError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
+  const [activeColor, setActiveColor] = useState<ColorItem | null>(null);
+  const [addOpen, setAddOpen] = useState(false);
+  const [likeBusy, setLikeBusy] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -209,14 +200,9 @@ export function ColorsPage() {
     navigate(`/auth?mode=signup&next=${encodeURIComponent('/colors?add=1')}`);
   };
 
-  const applySearch = (value: string) => {
-    setQuery(value);
-    updateParams({ q: value.trim() || null });
-  };
-
   const clearFilters = () => {
-    setQuery('');
-    updateParams({ q: null, tag: null, sort: null });
+    applySearch('');
+    updateParams({ tag: null, sort: null });
   };
 
   const handleLoadMore = async () => {

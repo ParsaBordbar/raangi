@@ -4,7 +4,7 @@ import { ArrowUpRight, ArrowsClockwise } from '@phosphor-icons/react';
 import type { Meta, PaletteItem } from '../types';
 import { api, ApiError } from '../lib/api';
 import { errorMessage } from '../lib/color';
-import { usePageTitle } from '../lib/hooks';
+import { useDebouncedQuery, usePageTitle } from '../lib/hooks';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { FilterControls } from '../components/FilterControls';
@@ -27,17 +27,6 @@ export function ExplorePage() {
   const rawPaletteId = searchParams.get('palette');
   const requestedPaletteId = rawPaletteId && /^\d+$/.test(rawPaletteId) ? Number(rawPaletteId) : null;
 
-  const [query, setQuery] = useState(qParam);
-  const [meta, setMeta] = useState<Meta | null>(null);
-  const [items, setItems] = useState<PaletteItem[]>([]);
-  const [total, setTotal] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [error, setError] = useState('');
-  const [reloadKey, setReloadKey] = useState(0);
-  const [activePalette, setActivePalette] = useState<PaletteItem | null>(null);
-  const [likeBusy, setLikeBusy] = useState<number | null>(null);
-
   const updateParams = useCallback(
     (patch: Record<string, string | null>) => {
       setSearchParams(
@@ -55,19 +44,20 @@ export function ExplorePage() {
     [setSearchParams]
   );
 
-  useEffect(() => {
-    setQuery(qParam);
-  }, [qParam]);
-
-  // Debounced search-as-you-type; Enter or the clear button applies immediately.
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      const trimmed = query.trim();
-      if (trimmed === qParam) return;
-      updateParams({ q: trimmed || null });
-    }, 320);
-    return () => window.clearTimeout(timer);
-  }, [qParam, query, updateParams]);
+  const commitQuery = useCallback(
+    (value: string) => updateParams({ q: value || null }),
+    [updateParams]
+  );
+  const { query, setQuery, submit: applySearch } = useDebouncedQuery(qParam, commitQuery);
+  const [meta, setMeta] = useState<Meta | null>(null);
+  const [items, setItems] = useState<PaletteItem[]>([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [error, setError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
+  const [activePalette, setActivePalette] = useState<PaletteItem | null>(null);
+  const [likeBusy, setLikeBusy] = useState<number | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -177,14 +167,9 @@ export function ExplorePage() {
     updateParams({ palette: null });
   };
 
-  const applySearch = (value: string) => {
-    setQuery(value);
-    updateParams({ q: value.trim() || null });
-  };
-
   const clearFilters = () => {
-    setQuery('');
-    updateParams({ q: null, tag: null, sort: null });
+    applySearch('');
+    updateParams({ tag: null, sort: null });
   };
 
   const handleLoadMore = async () => {
