@@ -1,13 +1,15 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowUpRight, Copy, LinkSimple, Trash } from '@phosphor-icons/react';
 import type { PaletteItem } from '../types';
 import { api, ApiError } from '../lib/api';
+import { currentUrl, signInPath } from '../lib/auth';
 import { copyText, formatDate } from '../lib/color';
 import { paletteParam } from '../lib/generator';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { Modal } from './Modal';
+import { DeleteConfirm } from './DeleteConfirm';
 import { PalettePreview } from './PaletteBars';
 import { LikeButton } from './LikeButton';
 
@@ -22,7 +24,9 @@ export function PaletteDetailDialog({ palette, onClose, onChanged, onDeleted }: 
   const { user, refresh } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
+  const location = useLocation();
   const [likeBusy, setLikeBusy] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
   const isOwner = user?.username === palette.createdBy.username;
@@ -30,7 +34,7 @@ export function PaletteDetailDialog({ palette, onClose, onChanged, onDeleted }: 
   const handleLike = async () => {
     if (!user) {
       toast('Sign in to love palettes.', 'info');
-      navigate(`/auth?mode=signin&next=${encodeURIComponent(`/palettes?palette=${palette.id}`)}`);
+      navigate(signInPath(currentUrl(location)));
       return;
     }
     setLikeBusy(true);
@@ -64,10 +68,6 @@ export function PaletteDetailDialog({ palette, onClose, onChanged, onDeleted }: 
   };
 
   const handleDelete = async () => {
-    const ok = window.confirm(
-      `Remove “${palette.name}” from your profile and the public palette wall? This cannot be undone.`
-    );
-    if (!ok) return;
     setDeleting(true);
     try {
       await api.deletePalette(palette.id);
@@ -77,6 +77,7 @@ export function PaletteDetailDialog({ palette, onClose, onChanged, onDeleted }: 
     } catch (error) {
       toast(error instanceof ApiError ? error.message : 'Could not remove this palette. Try again.', 'error');
       setDeleting(false);
+      setConfirmingDelete(false);
     }
   };
 
@@ -138,6 +139,17 @@ export function PaletteDetailDialog({ palette, onClose, onChanged, onDeleted }: 
           </button>
         </div>
 
+        {confirmingDelete && (
+          <DeleteConfirm
+            title={`Remove “${palette.name}”?`}
+            description="It will disappear from your profile and the public palette wall. This cannot be undone."
+            confirmLabel="Yes, remove palette"
+            busy={deleting}
+            onCancel={() => setConfirmingDelete(false)}
+            onConfirm={handleDelete}
+          />
+        )}
+
         <div className="pd-footer">
           <LikeButton
             liked={palette.likedByMe}
@@ -150,11 +162,11 @@ export function PaletteDetailDialog({ palette, onClose, onChanged, onDeleted }: 
             <button
               type="button"
               className="btn btn-danger-ghost btn-sm"
-              onClick={handleDelete}
-              disabled={deleting}
+              onClick={() => setConfirmingDelete(true)}
+              disabled={confirmingDelete || deleting}
             >
               <Trash size={16} aria-hidden="true" />
-              {deleting ? 'Removing…' : 'Remove palette'}
+              Remove palette
             </button>
           )}
         </div>
