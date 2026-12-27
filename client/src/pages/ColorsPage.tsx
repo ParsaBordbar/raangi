@@ -229,6 +229,7 @@ export function ColorsPage() {
   };
 
   const hasFilters = Boolean(qParam || tagParam);
+  const refetching = loading && items.length > 0 && !error;
   const resultLabel = loading
     ? 'Loading colors…'
     : `${total} ${total === 1 ? 'color' : 'colors'}${tagParam ? ` tagged #${tagParam}` : ''}${
@@ -286,7 +287,7 @@ export function ColorsPage() {
             />
           </div>
 
-          <div className="results-bar">
+          <div className={`results-bar${refetching ? ' is-refetching' : ''}`}>
             <p aria-live="polite">{resultLabel}</p>
             {hasFilters && (
               <button type="button" className="text-btn" onClick={clearFilters}>
@@ -303,7 +304,7 @@ export function ColorsPage() {
                 Try again
               </button>
             </div>
-          ) : loading ? (
+          ) : loading && items.length === 0 ? (
             <div className="color-grid" aria-busy="true" aria-label="Loading colors">
               {Array.from({ length: 8 }, (_, index) => (
                 <div key={index} className="color-card-skeleton">
@@ -339,7 +340,7 @@ export function ColorsPage() {
             </div>
           ) : (
             <>
-              <div className="color-grid">
+              <div className={`color-grid${refetching ? ' is-refetching' : ''}`} aria-busy={loading}>
                 {items.map((color) => (
                   <ColorCard
                     key={color.hex}

@@ -2690,6 +2690,7 @@ img {
 }
 
 .results-bar {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2697,6 +2698,24 @@ img {
   margin: 19px 0 22px;
   padding-bottom: 13px;
   border-bottom: 1px solid var(--line);
+}
+
+.results-bar.is-refetching::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--cobalt), transparent);
+  background-size: 50% 100%;
+  animation: shimmer 1.1s linear infinite;
+}
+
+.palette-grid.is-refetching,
+.color-grid.is-refetching {
+  opacity: 0.62;
+  transition: opacity 0.2s var(--ease);
 }
 
 .results-bar p {
@@ -4412,7 +4431,6 @@ dialog.modal::backdrop {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
   width: min(92vw, 440px);
   height: auto;
   margin: 0 auto;
@@ -4511,11 +4529,21 @@ dialog.modal::backdrop {
   .swatch-action {
     opacity: 1;
     transform: none;
+    width: 42px;
+    height: 42px;
+    right: 8px;
+    bottom: 8px;
   }
 
   .palette-arrow {
     opacity: 1;
     transform: none;
+  }
+
+  .generator-hint > svg,
+  .hint-shuffle,
+  .hint-shuffle + .hint-dot {
+    display: none;
   }
 }
 
@@ -4553,6 +4581,24 @@ dialog.modal::backdrop {
   .generator-page-head .page-head-split {
     grid-template-columns: minmax(0, 1fr);
     gap: 22px;
+  }
+
+  .generator-modes {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .mode-chip {
+    flex: none;
+  }
+
+  .generator-count {
+    margin-left: auto;
   }
 
   .page-lead-wrap {
@@ -4714,22 +4760,21 @@ dialog.modal::backdrop {
     row-gap: 8px;
   }
 
-  .generator-modes {
-    order: 3;
-    width: 100%;
-    margin-left: 0;
+  .tag-filter {
+    position: relative;
     flex-wrap: nowrap;
     overflow-x: auto;
-    padding-bottom: 2px;
+    scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
+    padding: 2px 0 4px;
   }
 
-  .mode-chip {
+  .tag-filter::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-chip {
     flex: none;
-  }
-
-  .generator-count {
-    margin-left: auto;
   }
 
   .palette-grid {
@@ -4935,14 +4980,22 @@ dialog.modal::backdrop {
     height: 30px;
   }
 
+  /* Expand the tap target to ~44px without growing the visual chip. */
+  .gen-bar-lock::before {
+    content: '';
+    position: absolute;
+    inset: -7px;
+  }
+
   .gen-bar-hex {
-    left: 6px;
-    right: 6px;
-    bottom: 8px;
-    height: 33px;
+    left: 5px;
+    right: 5px;
+    bottom: 6px;
+    height: 44px;
     padding: 0 2px;
-    border-radius: 8px;
-    font-size: clamp(0.54rem, 2.4vw, 0.74rem);
+    border-radius: 9px;
+    font-size: clamp(0.55rem, 2.3vw, 0.74rem);
+    letter-spacing: -0.02em;
   }
 
   .generator-bottom {
@@ -5153,6 +5206,24 @@ dialog.modal::backdrop {
     padding: 6px 18px 20px;
   }
 
+  .modal-content:has(.form-actions) {
+    padding-bottom: 0;
+  }
+
+  .form-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin: 14px -18px 0;
+    padding: 12px 18px max(12px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+  }
+
+  .form-actions .btn {
+    flex: 1 1 auto;
+  }
+
   .add-color-top {
     grid-template-columns: minmax(0, 1fr);
     gap: 13px;
@@ -5219,9 +5290,13 @@ dialog.modal::backdrop {
   }
 
   .profile-stats dt {
-    font-size: 0.58rem;
-    letter-spacing: 0.02em;
+    font-size: 0.64rem;
+    letter-spacing: 0.03em;
     line-height: 1.3;
+  }
+
+  .profile-stats dd {
+    font-size: clamp(1.3rem, 5vw, 1.65rem);
   }
 }
 
@@ -5308,6 +5383,14 @@ dialog.modal::backdrop {
   .like-btn-compact {
     padding: 0 7px;
     gap: 4px;
+  }
+
+  .profile-stats > div {
+    padding-inline: 8px;
+  }
+
+  .profile-stats dt {
+    font-size: 0.62rem;
   }
 }
 

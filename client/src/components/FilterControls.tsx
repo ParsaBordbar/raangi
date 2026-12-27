@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { MagnifyingGlass, X } from '@phosphor-icons/react';
 import type { TagSummary } from '../types';
 
@@ -28,6 +29,23 @@ export function FilterControls({
   onTagToggle,
   sortLabels = { popular: 'Most loved', new: 'Newest' },
 }: FilterControlsProps) {
+  const tagRowRef = useRef<HTMLDivElement>(null);
+
+  // On phones the tag strip scrolls horizontally; keep the chosen chip in view.
+  useEffect(() => {
+    const row = tagRowRef.current;
+    if (!row || !activeTag) return;
+    const active = row.querySelector<HTMLElement>('.filter-chip.is-active');
+    if (!active) return;
+    const left = active.offsetLeft;
+    const right = left + active.offsetWidth;
+    if (left < row.scrollLeft) {
+      row.scrollTo({ left: Math.max(0, left - 12), behavior: 'smooth' });
+    } else if (right > row.scrollLeft + row.clientWidth) {
+      row.scrollTo({ left: right - row.clientWidth + 12, behavior: 'smooth' });
+    }
+  }, [activeTag, tags]);
+
   return (
     <div className="library-controls">
       <div className="library-controls-top">
@@ -85,7 +103,7 @@ export function FilterControls({
       </div>
 
       {tags.length > 0 && (
-        <div className="tag-filter" role="group" aria-label="Filter by topic">
+        <div ref={tagRowRef} className="tag-filter" role="group" aria-label="Filter by topic">
           <button
             type="button"
             className={`filter-chip${!activeTag ? ' is-active' : ''}`}

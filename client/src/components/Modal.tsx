@@ -6,14 +6,17 @@ interface ModalProps {
   onClose: () => void;
   children: ReactNode;
   size?: 'sm' | 'md' | 'lg';
+  /** Keep the dialog open while a submit request is in flight. */
+  busy?: boolean;
 }
 
 /**
  * Native <dialog> wrapper: focus trapping, Escape handling and top-layer rendering come from the browser.
  * Mount this component to open it, unmount it to close it.
  */
-export function Modal({ title, onClose, children, size = 'md' }: ModalProps) {
+export function Modal({ title, onClose, children, size = 'md', busy = false }: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
   const previousFocus = useRef<Element | null>(null);
   const titleId = useId();
 
@@ -22,6 +25,10 @@ export function Modal({ title, onClose, children, size = 'md' }: ModalProps) {
     previousFocus.current = document.activeElement;
     if (dialog && !dialog.open) dialog.showModal();
     document.body.classList.add('modal-open');
+    const firstField = dialog?.querySelector<HTMLElement>(
+      'input:not([type="hidden"]), textarea, select'
+    );
+    (firstField ?? closeRef.current)?.focus({ preventScroll: true });
     return () => {
       document.body.classList.remove('modal-open');
       if (dialog?.open) dialog.close();
@@ -32,6 +39,10 @@ export function Modal({ title, onClose, children, size = 'md' }: ModalProps) {
     };
   }, []);
 
+  const requestClose = () => {
+    if (!busy) onClose();
+  };
+
   return (
     <dialog
       ref={dialogRef}
@@ -39,10 +50,10 @@ export function Modal({ title, onClose, children, size = 'md' }: ModalProps) {
       aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault();
-        onClose();
+        requestClose();
       }}
       onClick={(event) => {
-        if (event.target === dialogRef.current) onClose();
+        if (event.target === dialogRef.current) requestClose();
       }}
     >
       <div className="modal-card">
@@ -50,7 +61,14 @@ export function Modal({ title, onClose, children, size = 'md' }: ModalProps) {
           <h2 id={titleId} className="modal-title">
             {title}
           </h2>
-          <button type="button" className="icon-btn modal-close" onClick={onClose} aria-label="Close dialog">
+          <button
+            ref={closeRef}
+            type="button"
+            className="icon-btn modal-close"
+            onClick={requestClose}
+            disabled={busy}
+            aria-label="Close dialog"
+          >
             <X size={20} weight="bold" aria-hidden="true" />
           </button>
         </header>

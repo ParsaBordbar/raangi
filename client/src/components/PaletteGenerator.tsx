@@ -209,7 +209,9 @@ export function PaletteGenerator({ studio = false }: PaletteGeneratorProps) {
           <p className="generator-hint">
             {studio ? <Keyboard size={17} aria-hidden="true" /> : null}
             <span>
-              {studio ? 'Press spacebar to shuffle' : 'Tap a hex code to copy it'}
+              <span className={studio ? 'hint-shuffle' : undefined}>
+                {studio ? 'Press spacebar to shuffle' : 'Tap a hex code to copy it'}
+              </span>
               <span className="hint-dot" aria-hidden="true">
                 ·
               </span>

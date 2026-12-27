@@ -111,7 +111,7 @@ export function AddColorDialog({ onClose, onCreated, initialHex }: AddColorDialo
   };
 
   return (
-    <Modal title="Add a color to the library" onClose={onClose} size="md">
+    <Modal title="Add a color to the library" onClose={onClose} size="md" busy={submitting}>
       <form className="form-stack" onSubmit={handleSubmit} noValidate>
         <div className="add-color-top">
           <div

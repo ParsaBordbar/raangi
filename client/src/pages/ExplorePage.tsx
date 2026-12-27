@@ -196,6 +196,7 @@ export function ExplorePage() {
   };
 
   const hasFilters = Boolean(qParam || tagParam);
+  const refetching = loading && items.length > 0 && !error;
   const resultLabel = loading
     ? 'Loading palettes…'
     : `${total} ${total === 1 ? 'palette' : 'palettes'}${
@@ -243,7 +244,7 @@ export function ExplorePage() {
             />
           </div>
 
-          <div className="results-bar">
+          <div className={`results-bar${refetching ? ' is-refetching' : ''}`}>
             <p aria-live="polite">{resultLabel}</p>
             {hasFilters && (
               <button type="button" className="text-btn" onClick={clearFilters}>
@@ -260,7 +261,7 @@ export function ExplorePage() {
                 Try again
               </button>
             </div>
-          ) : loading ? (
+          ) : loading && items.length === 0 ? (
             <div className="palette-grid" aria-busy="true" aria-label="Loading palettes">
               {Array.from({ length: 6 }, (_, index) => (
                 <div key={index} className="palette-card-skeleton">
@@ -296,7 +297,7 @@ export function ExplorePage() {
             </div>
           ) : (
             <>
-              <div className="palette-grid">
+              <div className={`palette-grid${refetching ? ' is-refetching' : ''}`} aria-busy={loading}>
                 {items.map((palette) => (
                   <PaletteCard
                     key={palette.id}

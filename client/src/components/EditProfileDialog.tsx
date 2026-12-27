@@ -48,7 +48,7 @@ export function EditProfileDialog({ user, onClose, onSaved }: EditProfileDialogP
   };
 
   return (
-    <Modal title="Edit your profile" onClose={onClose} size="sm">
+    <Modal title="Edit your profile" onClose={onClose} size="sm" busy={submitting}>
       <form className="form-stack" onSubmit={handleSubmit} noValidate>
         <div className="edit-profile-id">
           <span className="avatar avatar-lg" style={{ background: avatarBg, color: avatarFg }} aria-hidden="true">
