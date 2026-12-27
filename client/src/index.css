@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Perisan Colors — design system
+   Raangi — design system
    Warm paper, bold display type, cobalt accent, color-first surfaces.
    ========================================================================== */
 
@@ -600,38 +600,18 @@ img {
   border-radius: 10px;
 }
 
-.brand-mark {
-  display: inline-grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 2px;
-  width: 30px;
-  height: 30px;
-  padding: 5px;
-  border-radius: 9px;
-  background: var(--ink);
-  box-shadow: 0 4px 10px -4px rgba(16, 16, 20, 0.5);
+.brand-logo {
+  display: block;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  object-fit: cover;
+  flex: none;
   transition: transform 0.4s var(--ease-spring);
 }
 
-.brand:hover .brand-mark {
+.brand:hover .brand-logo {
   transform: rotate(-6deg) scale(1.04);
-}
-
-.brand-mark i {
-  display: block;
-  border-radius: 2px;
-}
-
-.brand-mark i:nth-child(1) {
-  background: var(--cobalt);
-}
-
-.brand-mark i:nth-child(2) {
-  background: var(--coral);
-}
-
-.brand-mark i:nth-child(3) {
-  background: var(--yellow);
 }
 
 .brand-word {
@@ -640,10 +620,6 @@ img {
   font-weight: 750;
   letter-spacing: -0.05em;
   line-height: 1;
-}
-
-.brand-dot {
-  color: var(--cobalt);
 }
 
 .site-header {
@@ -928,30 +904,6 @@ img {
   overflow: hidden;
 }
 
-.hero::before {
-  content: '';
-  position: absolute;
-  top: -220px;
-  right: -160px;
-  width: 620px;
-  height: 620px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(47, 91, 255, 0.09), transparent 66%);
-  pointer-events: none;
-}
-
-.hero::after {
-  content: '';
-  position: absolute;
-  top: 90px;
-  left: -200px;
-  width: 480px;
-  height: 480px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 138, 110, 0.1), transparent 68%);
-  pointer-events: none;
-}
-
 .hero > .shell {
   position: relative;
   z-index: 1;
@@ -1010,6 +962,21 @@ img {
   width: 100%;
   max-width: 430px;
   padding-bottom: 6px;
+}
+
+.hero-king {
+  width: min(100%, 310px);
+  aspect-ratio: 1;
+  margin: 0 0 22px auto;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.hero-king img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .hero-sub {
@@ -3583,6 +3550,50 @@ dialog.modal::backdrop {
   pointer-events: none;
 }
 
+.auth-pattern {
+  position: absolute;
+  z-index: 0;
+  display: block;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  filter: invert(1);
+  opacity: 0.15;
+}
+
+.auth-pattern-one {
+  top: -64px;
+  right: -78px;
+  width: 330px;
+  transform: rotate(8deg);
+}
+
+.auth-pattern-two {
+  bottom: -74px;
+  left: -68px;
+  width: 280px;
+  opacity: 0.11;
+  transform: rotate(-6deg);
+}
+
+.auth-art.is-signup .auth-pattern-one {
+  top: auto;
+  bottom: -72px;
+  right: -70px;
+  width: 300px;
+  transform: rotate(-8deg);
+}
+
+.auth-art.is-signup .auth-pattern-two {
+  top: -68px;
+  bottom: auto;
+  left: auto;
+  right: -66px;
+  width: 310px;
+  opacity: 0.14;
+  transform: rotate(9deg);
+}
+
 .auth-art-copy,
 .auth-art-strip {
   position: relative;
@@ -3708,6 +3719,169 @@ dialog.modal::backdrop {
 
 .auth-form {
   gap: 14px;
+}
+
+.oauth-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.btn-oauth {
+  height: 46px;
+  padding: 0 14px;
+  border-color: var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.86rem;
+}
+
+.btn-oauth:hover:not(:disabled) {
+  border-color: rgba(16, 16, 20, 0.32);
+  background: var(--paper);
+  transform: translateY(-1px);
+}
+
+.btn-oauth svg {
+  flex: none;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: var(--line);
+}
+
+.signup-steps {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.signup-step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.signup-step-bar {
+  display: block;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--paper-3);
+  transition:
+    background-color 0.25s var(--ease),
+    box-shadow 0.25s var(--ease);
+}
+
+.signup-step-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.66rem;
+  font-weight: 750;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--faint);
+  transition: color 0.25s var(--ease);
+}
+
+.signup-step-label i {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+}
+
+.signup-step.is-active .signup-step-bar {
+  background: var(--cobalt);
+  box-shadow: 0 0 0 3px rgba(47, 91, 255, 0.13);
+}
+
+.signup-step.is-active .signup-step-label {
+  color: var(--ink);
+}
+
+.signup-step.is-done .signup-step-bar {
+  background: var(--ink);
+}
+
+.signup-step.is-done .signup-step-label {
+  color: var(--muted);
+}
+
+.signup-review {
+  display: grid;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  overflow: hidden;
+}
+
+.signup-review > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 15px;
+  border-bottom: 1px solid var(--line);
+}
+
+.signup-review > div:last-child {
+  border-bottom: 0;
+}
+
+.signup-review dt {
+  flex: none;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.signup-review dd {
+  margin: 0;
+  min-width: 0;
+  font-size: 0.86rem;
+  font-weight: 650;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.auth-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 9px;
+}
+
+.auth-actions .btn-primary {
+  flex: 1;
+  min-width: 0;
+}
+
+.auth-back {
+  flex: none;
+  padding-inline: 18px;
 }
 
 .demo-box {
@@ -4307,6 +4481,11 @@ dialog.modal::backdrop {
     max-width: 560px;
   }
 
+  .hero-king {
+    margin-left: 0;
+    width: min(100%, 280px);
+  }
+
   .page-head-split,
   .generator-page-head .page-head-split {
     grid-template-columns: minmax(0, 1fr);
@@ -4647,6 +4826,11 @@ dialog.modal::backdrop {
     font-size: clamp(2.65rem, 12.2vw, 4.8rem);
   }
 
+  .hero-king {
+    width: min(100%, 220px);
+    margin-bottom: 18px;
+  }
+
   .hero-cta .btn-lg {
     height: 50px;
     padding: 0 20px;
@@ -4924,6 +5108,10 @@ dialog.modal::backdrop {
     padding-top: 20px;
   }
 
+  .oauth-grid {
+    grid-template-columns: 1fr;
+  }
+
   .auth-card {
     border-radius: 28px;
     padding: 22px 18px;
@@ -5033,10 +5221,9 @@ dialog.modal::backdrop {
     font-size: 1.2rem;
   }
 
-  .brand-mark {
-    width: 27px;
-    height: 27px;
-    padding: 4px;
+  .brand-logo {
+    width: 30px;
+    height: 30px;
   }
 
   .nav-actions {

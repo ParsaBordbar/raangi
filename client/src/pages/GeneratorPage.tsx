@@ -25,7 +25,7 @@ const TIPS = [
 ];
 
 export function GeneratorPage() {
-  usePageTitle('Palette Generator — Perisan Colors');
+  usePageTitle('Palette Generator — Raangi');
 
   return (
     <div className="generator-page">

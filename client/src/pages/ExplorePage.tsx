@@ -14,7 +14,7 @@ import { PaletteDetailDialog } from '../components/PaletteDetailDialog';
 const PAGE_SIZE = 12;
 
 export function ExplorePage() {
-  usePageTitle('Explore Palettes — Perisan Colors');
+  usePageTitle('Explore Palettes — Raangi');
   const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useAuth();
   const { toast } = useToast();

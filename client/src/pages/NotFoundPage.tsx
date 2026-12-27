@@ -3,7 +3,7 @@ import { ArrowUpRight } from '@phosphor-icons/react';
 import { usePageTitle } from '../lib/hooks';
 
 export function NotFoundPage() {
-  usePageTitle('Page not found — Perisan Colors');
+  usePageTitle('Page not found — Raangi');
 
   return (
     <div className="not-found">

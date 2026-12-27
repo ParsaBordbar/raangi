@@ -11,6 +11,7 @@ import { useToast } from '../context/ToastContext';
 import { PaletteGenerator } from '../components/PaletteGenerator';
 import { PaletteCard } from '../components/PaletteCard';
 import { PaletteDetailDialog } from '../components/PaletteDetailDialog';
+import { TisphoonHero } from '../components/TisphoonHero';
 import { Reveal } from '../components/Reveal';
 
 const MOSAIC = [
@@ -33,7 +34,7 @@ const VIBE_COLORS: Record<string, { bg: string; fg: string }> = {
 };
 
 export function HomePage() {
-  usePageTitle('Perisan Colors — Find your next favorite color');
+  usePageTitle('Raangi — Find your next favorite color');
   const { user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -106,44 +107,10 @@ export function HomePage() {
 
   return (
     <>
-      <section className="hero">
-        <div className="shell">
-          <div className="hero-grid">
-            <div className="hero-copy rise">
-              <p className="hero-kicker">
-                <span className="kicker-wheel" aria-hidden="true" />
-                A public color library for everyone
-              </p>
-              <h1 className="hero-title display">
-                Find your next
-                <span className="hero-title-line">
-                  favorite <mark>color.</mark>
-                </span>
-              </h1>
-            </div>
-            <div className="hero-side rise delay-1">
-              <p className="hero-sub">
-                Generate a palette in seconds, or browse colors shared by people who love them.
-              </p>
-              <div className="hero-cta">
-                <Link to="/palettes" className="btn btn-primary btn-lg">
-                  Explore palettes
-                  <span className="btn-chip" aria-hidden="true">
-                    <ArrowUpRight size={16} weight="bold" />
-                  </span>
-                </Link>
-                <Link to="/colors" className="btn btn-ghost btn-lg">
-                  Browse colors
-                </Link>
-              </div>
-            </div>
-          </div>
-
-          <div className="hero-generator rise delay-2">
-            <PaletteGenerator />
-          </div>
-        </div>
-      </section>
+      <TisphoonHero />
+      <div id="home-generator" className="shell">
+        <PaletteGenerator />
+      </div>
 
       <section className="section home-palettes" aria-labelledby="home-palettes-title">
         <div className="shell">

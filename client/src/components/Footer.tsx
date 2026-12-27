@@ -29,7 +29,7 @@ export function Footer() {
         </div>
       </div>
       <div className="shell footer-bottom">
-        <span>© {new Date().getFullYear()} Perisan Colors</span>
+        <span>© {new Date().getFullYear()} Raangi</span>
         <span className="footer-note">
           <i aria-hidden="true" /> Made for color lovers everywhere
         </span>

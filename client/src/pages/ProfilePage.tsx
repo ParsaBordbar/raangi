@@ -45,8 +45,8 @@ export function ProfilePage() {
 
   usePageTitle(
     profile
-      ? `${profile.user.name} (@${profile.user.username}) — Perisan Colors`
-      : 'Profile — Perisan Colors'
+      ? `${profile.user.name} (@${profile.user.username}) — Raangi`
+      : 'Profile — Raangi'
   );
 
   const updateTab = useCallback(

@@ -15,7 +15,7 @@ import { AddColorDialog } from '../components/AddColorDialog';
 const PAGE_SIZE = 16;
 
 export function ColorsPage() {
-  usePageTitle('Colors — Perisan Colors');
+  usePageTitle('Colors — Raangi');
   const [searchParams, setSearchParams] = useSearchParams();
   const { user, loading: authLoading } = useAuth();
   const { toast } = useToast();
