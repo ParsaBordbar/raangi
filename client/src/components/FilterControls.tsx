@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { MagnifyingGlass, X } from '@phosphor-icons/react';
 import type { TagSummary } from '../types';
 
@@ -30,8 +30,30 @@ export function FilterControls({
   sortLabels = { popular: 'Most loved', new: 'Newest' },
 }: FilterControlsProps) {
   const tagRowRef = useRef<HTMLDivElement>(null);
+  const [fade, setFade] = useState({ left: false, right: false });
 
-  // On phones the tag strip scrolls horizontally; keep the chosen chip in view.
+  const updateFade = useCallback(() => {
+    const row = tagRowRef.current;
+    if (!row) return;
+    const maxScroll = row.scrollWidth - row.clientWidth;
+    const left = row.scrollLeft > 4;
+    const right = maxScroll > 4 && row.scrollLeft < maxScroll - 4;
+    setFade((current) =>
+      current.left === left && current.right === right ? current : { left, right }
+    );
+  }, []);
+
+  // On phones the tag strip scrolls horizontally; keep the chosen chip in view
+  // and show edge fades only while more chips are available off-screen.
+  useEffect(() => {
+    const row = tagRowRef.current;
+    if (!row) return;
+    updateFade();
+    const observer = new ResizeObserver(updateFade);
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, [tags, updateFade]);
+
   useEffect(() => {
     const row = tagRowRef.current;
     if (!row || !activeTag) return;
@@ -103,27 +125,37 @@ export function FilterControls({
       </div>
 
       {tags.length > 0 && (
-        <div ref={tagRowRef} className="tag-filter" role="group" aria-label="Filter by topic">
-          <button
-            type="button"
-            className={`filter-chip${!activeTag ? ' is-active' : ''}`}
-            aria-pressed={!activeTag}
-            onClick={() => onTagToggle('')}
+        <div
+          className={`tag-filter-wrap${fade.left ? ' has-fade-left' : ''}${fade.right ? ' has-fade-right' : ''}`}
+        >
+          <div
+            ref={tagRowRef}
+            className="tag-filter"
+            role="group"
+            aria-label="Filter by topic"
+            onScroll={updateFade}
           >
-            All topics
-          </button>
-          {tags.map((tag) => (
             <button
-              key={tag.tag}
               type="button"
-              className={`filter-chip${activeTag === tag.tag ? ' is-active' : ''}`}
-              aria-pressed={activeTag === tag.tag}
-              onClick={() => onTagToggle(tag.tag)}
+              className={`filter-chip${!activeTag ? ' is-active' : ''}`}
+              aria-pressed={!activeTag}
+              onClick={() => onTagToggle('')}
             >
-              #{tag.tag}
-              <span className="filter-count">{tag.count}</span>
+              All topics
             </button>
-          ))}
+            {tags.map((tag) => (
+              <button
+                key={tag.tag}
+                type="button"
+                className={`filter-chip${activeTag === tag.tag ? ' is-active' : ''}`}
+                aria-pressed={activeTag === tag.tag}
+                onClick={() => onTagToggle(tag.tag)}
+              >
+                #{tag.tag}
+                <span className="filter-count">{tag.count}</span>
+              </button>
+            ))}
+          </div>
         </div>
       )}
     </div>
