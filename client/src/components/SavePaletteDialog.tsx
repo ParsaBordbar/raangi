@@ -63,7 +63,7 @@ export function SavePaletteDialog({ colors, onClose, onSaved }: SavePaletteDialo
   };
 
   return (
-    <Modal title="Share this palette" onClose={onClose} size="md">
+    <Modal title="Share this palette" onClose={onClose} size="md" busy={submitting}>
       <form className="form-stack" onSubmit={handleSubmit} noValidate>
         <PalettePreview colors={colors} height={148} radius={18} label="Palette you are about to share" />
 

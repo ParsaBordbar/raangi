@@ -1,5 +1,6 @@
 import { MagnifyingGlass, X } from '@phosphor-icons/react';
 import type { TagSummary } from '../types';
+import { ScrollableTabs } from './ScrollableTabs';
 
 interface FilterControlsProps {
   query: string;
@@ -13,6 +14,7 @@ interface FilterControlsProps {
   activeTag: string;
   onTagToggle: (tag: string) => void;
   sortLabels?: { popular: string; new: string };
+  panelId: string;
 }
 
 export function FilterControls({
@@ -27,7 +29,13 @@ export function FilterControls({
   activeTag,
   onTagToggle,
   sortLabels = { popular: 'Most loved', new: 'Newest' },
+  panelId,
 }: FilterControlsProps) {
+  const tabItems = [
+    { id: '', label: 'All topics' },
+    ...tags.map((tag) => ({ id: tag.tag, label: `#${tag.tag}`, count: tag.count })),
+  ];
+
   return (
     <div className="library-controls">
       <div className="library-controls-top">
@@ -85,28 +93,13 @@ export function FilterControls({
       </div>
 
       {tags.length > 0 && (
-        <div className="tag-filter" role="group" aria-label="Filter by topic">
-          <button
-            type="button"
-            className={`filter-chip${!activeTag ? ' is-active' : ''}`}
-            aria-pressed={!activeTag}
-            onClick={() => onTagToggle('')}
-          >
-            All topics
-          </button>
-          {tags.map((tag) => (
-            <button
-              key={tag.tag}
-              type="button"
-              className={`filter-chip${activeTag === tag.tag ? ' is-active' : ''}`}
-              aria-pressed={activeTag === tag.tag}
-              onClick={() => onTagToggle(tag.tag)}
-            >
-              #{tag.tag}
-              <span className="filter-count">{tag.count}</span>
-            </button>
-          ))}
-        </div>
+        <ScrollableTabs
+          label="Filter by topic"
+          tabs={tabItems}
+          activeId={activeTag}
+          onSelect={onTagToggle}
+          panelId={panelId}
+        />
       )}
     </div>
   );

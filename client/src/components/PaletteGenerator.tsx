@@ -16,6 +16,7 @@ import {
   type GenMode,
 } from '../lib/generator';
 import { copyText } from '../lib/color';
+import { animateShuffle } from '../lib/motion';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { InteractivePalette } from './PaletteBars';
@@ -46,10 +47,13 @@ export function PaletteGenerator({ studio = false }: PaletteGeneratorProps) {
   const initial = useMemo(() => parsePaletteParam(searchParams.get('p')) ?? freshColors(), []);
   const [colors, setColors] = useState<string[]>(initial);
   const [locked, setLocked] = useState<boolean[]>(() => initial.map(() => false));
-  const [selected, setSelected] = useState(0);
   const [mode, setMode] = useState<GenMode>('balanced');
   const [saveOpen, setSaveOpen] = useState(false);
   const saveIntentHandled = useRef(false);
+  const rootRef = useRef<HTMLElement>(null);
+  const shuffleCleanup = useRef<(() => void) | null>(null);
+
+  useEffect(() => () => shuffleCleanup.current?.(), []);
 
   // Keep the URL shareable as the palette changes.
   useEffect(() => {
@@ -88,6 +92,8 @@ export function PaletteGenerator({ studio = false }: PaletteGeneratorProps) {
         return;
       }
       setColors((current) => generatePalette(nextMode, current, locked));
+      shuffleCleanup.current?.();
+      shuffleCleanup.current = animateShuffle(rootRef.current);
     },
     [locked, mode, toast]
   );
@@ -120,6 +126,8 @@ export function PaletteGenerator({ studio = false }: PaletteGeneratorProps) {
       return;
     }
     setColors((current) => generatePalette(nextMode, current, locked));
+    shuffleCleanup.current?.();
+    shuffleCleanup.current = animateShuffle(rootRef.current);
   };
 
   const toggleLock = (index: number) => {
@@ -169,7 +177,11 @@ export function PaletteGenerator({ studio = false }: PaletteGeneratorProps) {
   };
 
   return (
-    <section className={`generator-card${studio ? ' is-studio' : ''}`} aria-label="Palette generator">
+    <section
+      ref={rootRef}
+      className={`generator-card${studio ? ' is-studio' : ''}`}
+      aria-label="Palette generator"
+    >
       <div className="generator-inner">
         <div className="generator-top">
           <div className="generator-title">
@@ -198,9 +210,7 @@ export function PaletteGenerator({ studio = false }: PaletteGeneratorProps) {
 
         <InteractivePalette
           colors={colors}
-          selected={selected}
           locked={locked}
-          onSelect={setSelected}
           onToggleLock={toggleLock}
           onCopy={handleCopy}
         />
@@ -209,7 +219,9 @@ export function PaletteGenerator({ studio = false }: PaletteGeneratorProps) {
           <p className="generator-hint">
             {studio ? <Keyboard size={17} aria-hidden="true" /> : null}
             <span>
-              {studio ? 'Press spacebar to shuffle' : 'Tap a hex code to copy it'}
+              <span className={studio ? 'hint-shuffle' : undefined}>
+                {studio ? 'Press spacebar to shuffle' : 'Tap a hex code to copy it'}
+              </span>
               <span className="hint-dot" aria-hidden="true">
                 ·
               </span>

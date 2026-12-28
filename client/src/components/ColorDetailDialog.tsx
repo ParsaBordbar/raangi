@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Check, Copy, Trash } from '@phosphor-icons/react';
 import type { ColorItem } from '../types';
 import { api, ApiError } from '../lib/api';
+import { currentUrl, signInPath } from '../lib/auth';
 import {
   contrastRatio,
   copyText,
@@ -14,6 +15,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { Modal } from './Modal';
+import { DeleteConfirm } from './DeleteConfirm';
 import { LikeButton } from './LikeButton';
 
 interface ColorDetailDialogProps {
@@ -37,6 +39,7 @@ export function ColorDetailDialog({ color, onClose, onChanged, onDeleted }: Colo
   const location = useLocation();
   const [copied, setCopied] = useState(false);
   const [likeBusy, setLikeBusy] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
   const tone = readableOn(color.hex);
@@ -58,7 +61,7 @@ export function ColorDetailDialog({ color, onClose, onChanged, onDeleted }: Colo
   const handleLike = async () => {
     if (!user) {
       toast('Sign in to love colors.', 'info');
-      navigate(`/auth?mode=signin&next=${encodeURIComponent(`${location.pathname}${location.search}`)}`);
+      navigate(signInPath(currentUrl(location)));
       return;
     }
     setLikeBusy(true);
@@ -73,10 +76,6 @@ export function ColorDetailDialog({ color, onClose, onChanged, onDeleted }: Colo
   };
 
   const handleDelete = async () => {
-    const ok = window.confirm(
-      `Remove ${color.name} (${color.hex}) from the public library? Anyone using it will lose access to this entry.`
-    );
-    if (!ok) return;
     setDeleting(true);
     try {
       await api.deleteColor(color.hex);
@@ -86,6 +85,7 @@ export function ColorDetailDialog({ color, onClose, onChanged, onDeleted }: Colo
     } catch (error) {
       toast(error instanceof ApiError ? error.message : 'Could not remove this color. Try again.', 'error');
       setDeleting(false);
+      setConfirmingDelete(false);
     }
   };
 
@@ -146,6 +146,16 @@ export function ColorDetailDialog({ color, onClose, onChanged, onDeleted }: Colo
           </div>
         </dl>
 
+        {confirmingDelete && (
+          <DeleteConfirm
+            title={`Remove ${color.name} (${color.hex})?`}
+            description="Anyone using it will lose access to this entry. This cannot be undone."
+            busy={deleting}
+            onCancel={() => setConfirmingDelete(false)}
+            onConfirm={handleDelete}
+          />
+        )}
+
         <div className="cd-footer">
           <div className="cd-credit">
             <Link to={`/u/${color.createdBy.username}`} className="creator-link" onClick={onClose}>
@@ -161,11 +171,11 @@ export function ColorDetailDialog({ color, onClose, onChanged, onDeleted }: Colo
               <button
                 type="button"
                 className="btn btn-danger-ghost btn-sm"
-                onClick={handleDelete}
-                disabled={deleting}
+                onClick={() => setConfirmingDelete(true)}
+                disabled={confirmingDelete || deleting}
               >
                 <Trash size={16} aria-hidden="true" />
-                {deleting ? 'Removing…' : 'Remove'}
+                Remove
               </button>
             )}
             <LikeButton

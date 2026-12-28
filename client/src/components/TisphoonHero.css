@@ -36,6 +36,9 @@
 .tis-location span { margin: 0 .7em; color: #f5a38f; }
 .tis-copy h1 { margin: .2em 0 .32em; font: 500 clamp(4.5rem, 8.6vw, 9.5rem)/.87 Georgia, serif; letter-spacing: -.075em; }
 .tis-copy h1 i { color: #f5c95d; }
+@media (max-width: 700px) {
+  .tis-copy h1 i { color: #fdf3df; }
+}
 .tis-links, .tis-foot, .tis-links a, .tis-foot a { display: flex; align-items: center; }
 .tis-links { gap: 1.4rem; flex-wrap: wrap; }
 .tis-links a { gap: .75rem; font-weight: 700; font-size: .9rem; }
