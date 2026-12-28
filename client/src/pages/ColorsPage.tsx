@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowUpRight, Plus } from '@phosphor-icons/react';
 import type { ColorItem, Meta } from '../types';
@@ -8,6 +8,8 @@ import { useDebouncedQuery, usePageTitle } from '../lib/hooks';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { FilterControls } from '../components/FilterControls';
+import { tabIdFor } from '../lib/tabs';
+import { useEntranceMotion } from '../lib/motion';
 import { ColorCard } from '../components/ColorCard';
 import { ColorDetailDialog } from '../components/ColorDetailDialog';
 import { AddColorDialog } from '../components/AddColorDialog';
@@ -59,8 +61,10 @@ export function ColorsPage() {
   const [error, setError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
   const [activeColor, setActiveColor] = useState<ColorItem | null>(null);
+  const locallyOpened = useRef<string | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const [likeBusy, setLikeBusy] = useState<string | null>(null);
+  const gridRef = useEntranceMotion<HTMLDivElement>(':scope > *', loading);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -119,10 +123,16 @@ export function ColorsPage() {
   // Deep links like /colors?color=F45B3F open the color dialog directly.
   useEffect(() => {
     if (!requestedHex) {
+      // A card click sets local state before the URL catches up; keep the dialog mounted in between.
+      if (locallyOpened.current !== null && activeColor?.hex.replace('#', '') === locallyOpened.current) return;
+      locallyOpened.current = null;
       setActiveColor(null);
       return;
     }
-    if (activeColor?.hex.replace('#', '') === requestedHex) return;
+    if (activeColor?.hex.replace('#', '') === requestedHex) {
+      locallyOpened.current = null;
+      return;
+    }
     const controller = new AbortController();
     let alive = true;
     api
@@ -149,11 +159,13 @@ export function ColorsPage() {
   }, []);
 
   const openColor = (color: ColorItem) => {
+    locallyOpened.current = color.hex.replace('#', '');
     setActiveColor(color);
     updateParams({ color: color.hex.replace('#', '') });
   };
 
   const closeColor = () => {
+    locallyOpened.current = null;
     setActiveColor(null);
     updateParams({ color: null });
   };
@@ -284,90 +296,101 @@ export function ColorsPage() {
               tags={meta?.colorTags ?? []}
               activeTag={tagParam}
               onTagToggle={(tag) => updateParams({ tag: tag && tag !== tagParam ? tag : null })}
+              panelId="colors-results"
             />
           </div>
 
-          <div className={`results-bar${refetching ? ' is-refetching' : ''}`}>
-            <p aria-live="polite">{resultLabel}</p>
-            {hasFilters && (
-              <button type="button" className="text-btn" onClick={clearFilters}>
-                Clear filters
-              </button>
-            )}
-          </div>
-
-          {error ? (
-            <div className="state-panel" role="alert">
-              <h2>We couldn't load the color shelf.</h2>
-              <p>{error}</p>
-              <button type="button" className="btn btn-primary" onClick={() => setReloadKey((key) => key + 1)}>
-                Try again
-              </button>
-            </div>
-          ) : loading && items.length === 0 ? (
-            <div className="color-grid" aria-busy="true" aria-label="Loading colors">
-              {Array.from({ length: 8 }, (_, index) => (
-                <div key={index} className="color-card-skeleton">
-                  <div className="skeleton skeleton-swatch" />
-                  <div className="skeleton skeleton-line" />
-                  <div className="skeleton skeleton-line skeleton-line-short" />
-                </div>
-              ))}
-            </div>
-          ) : items.length === 0 ? (
-            <div className="state-panel state-empty">
-              <div className="empty-swatches" aria-hidden="true">
-                <span />
-                <span />
-                <span />
-                <span />
-                <span />
-              </div>
-              <h2>No colors match that search.</h2>
-              <p>Try a different shade, hex code or topic. Or add the color you were looking for.</p>
-              {hasFilters ? (
-                <button type="button" className="btn btn-primary" onClick={clearFilters}>
+          <div
+            id="colors-results"
+            role={meta?.colorTags?.length ? 'tabpanel' : undefined}
+            aria-labelledby={meta?.colorTags?.length ? tabIdFor('colors-results', tagParam) : undefined}
+          >
+            <div className={`results-bar${refetching ? ' is-refetching' : ''}`}>
+              <p aria-live="polite">{resultLabel}</p>
+              {hasFilters && (
+                <button type="button" className="text-btn" onClick={clearFilters}>
                   Clear filters
                 </button>
-              ) : (
-                <button type="button" className="btn btn-primary" onClick={handleRequestAdd}>
-                  Add a color
-                  <span className="btn-chip" aria-hidden="true">
-                    <ArrowUpRight size={15} weight="bold" />
-                  </span>
-                </button>
               )}
             </div>
-          ) : (
-            <>
-              <div className={`color-grid${refetching ? ' is-refetching' : ''}`} aria-busy={loading}>
-                {items.map((color) => (
-                  <ColorCard
-                    key={color.hex}
-                    color={color}
-                    onOpen={() => openColor(color)}
-                    onLike={() => handleLike(color)}
-                    likeBusy={likeBusy === color.hex}
-                  />
+
+            {error ? (
+              <div className="state-panel" role="alert">
+                <h2>We couldn't load the color shelf.</h2>
+                <p>{error}</p>
+                <button type="button" className="btn btn-primary" onClick={() => setReloadKey((key) => key + 1)}>
+                  Try again
+                </button>
+              </div>
+            ) : loading && items.length === 0 ? (
+              <div className="color-grid" aria-busy="true" aria-label="Loading colors">
+                {Array.from({ length: 8 }, (_, index) => (
+                  <div key={index} className="color-card-skeleton">
+                    <div className="skeleton skeleton-swatch" />
+                    <div className="skeleton skeleton-line" />
+                    <div className="skeleton skeleton-line skeleton-line-short" />
+                  </div>
                 ))}
               </div>
-              {items.length < total && (
-                <div className="load-more">
-                  <button
-                    type="button"
-                    className="btn btn-ghost btn-lg"
-                    onClick={handleLoadMore}
-                    disabled={loadingMore}
-                  >
-                    {loadingMore ? 'Loading…' : 'Show more colors'}
-                  </button>
-                  <span>
-                    Showing {items.length} of {total}
-                  </span>
+            ) : items.length === 0 ? (
+              <div className="state-panel state-empty">
+                <div className="empty-swatches" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                  <span />
+                  <span />
                 </div>
-              )}
-            </>
-          )}
+                <h2>No colors match that search.</h2>
+                <p>Try a different shade, hex code or topic. Or add the color you were looking for.</p>
+                {hasFilters ? (
+                  <button type="button" className="btn btn-primary" onClick={clearFilters}>
+                    Clear filters
+                  </button>
+                ) : (
+                  <button type="button" className="btn btn-primary" onClick={handleRequestAdd}>
+                    Add a color
+                    <span className="btn-chip" aria-hidden="true">
+                      <ArrowUpRight size={15} weight="bold" />
+                    </span>
+                  </button>
+                )}
+              </div>
+            ) : (
+              <>
+                <div
+                  ref={gridRef}
+                  className={`color-grid${refetching ? ' is-refetching' : ''}`}
+                  aria-busy={loading}
+                >
+                  {items.map((color) => (
+                    <ColorCard
+                      key={color.hex}
+                      color={color}
+                      onOpen={() => openColor(color)}
+                      onLike={() => handleLike(color)}
+                      likeBusy={likeBusy === color.hex}
+                    />
+                  ))}
+                </div>
+                {items.length < total && (
+                  <div className="load-more">
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-lg"
+                      onClick={handleLoadMore}
+                      disabled={loadingMore}
+                    >
+                      {loadingMore ? 'Loading…' : 'Show more colors'}
+                    </button>
+                    <span>
+                      Showing {items.length} of {total}
+                    </span>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
         </div>
       </section>
 

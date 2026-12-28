@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
 import { MagnifyingGlass, X } from '@phosphor-icons/react';
 import type { TagSummary } from '../types';
+import { ScrollableTabs } from './ScrollableTabs';
 
 interface FilterControlsProps {
   query: string;
@@ -14,6 +14,7 @@ interface FilterControlsProps {
   activeTag: string;
   onTagToggle: (tag: string) => void;
   sortLabels?: { popular: string; new: string };
+  panelId: string;
 }
 
 export function FilterControls({
@@ -28,45 +29,12 @@ export function FilterControls({
   activeTag,
   onTagToggle,
   sortLabels = { popular: 'Most loved', new: 'Newest' },
+  panelId,
 }: FilterControlsProps) {
-  const tagRowRef = useRef<HTMLDivElement>(null);
-  const [fade, setFade] = useState({ left: false, right: false });
-
-  const updateFade = useCallback(() => {
-    const row = tagRowRef.current;
-    if (!row) return;
-    const maxScroll = row.scrollWidth - row.clientWidth;
-    const left = row.scrollLeft > 4;
-    const right = maxScroll > 4 && row.scrollLeft < maxScroll - 4;
-    setFade((current) =>
-      current.left === left && current.right === right ? current : { left, right }
-    );
-  }, []);
-
-  // On phones the tag strip scrolls horizontally; keep the chosen chip in view
-  // and show edge fades only while more chips are available off-screen.
-  useEffect(() => {
-    const row = tagRowRef.current;
-    if (!row) return;
-    updateFade();
-    const observer = new ResizeObserver(updateFade);
-    observer.observe(row);
-    return () => observer.disconnect();
-  }, [tags, updateFade]);
-
-  useEffect(() => {
-    const row = tagRowRef.current;
-    if (!row || !activeTag) return;
-    const active = row.querySelector<HTMLElement>('.filter-chip.is-active');
-    if (!active) return;
-    const left = active.offsetLeft;
-    const right = left + active.offsetWidth;
-    if (left < row.scrollLeft) {
-      row.scrollTo({ left: Math.max(0, left - 12), behavior: 'smooth' });
-    } else if (right > row.scrollLeft + row.clientWidth) {
-      row.scrollTo({ left: right - row.clientWidth + 12, behavior: 'smooth' });
-    }
-  }, [activeTag, tags]);
+  const tabItems = [
+    { id: '', label: 'All topics' },
+    ...tags.map((tag) => ({ id: tag.tag, label: `#${tag.tag}`, count: tag.count })),
+  ];
 
   return (
     <div className="library-controls">
@@ -125,38 +93,13 @@ export function FilterControls({
       </div>
 
       {tags.length > 0 && (
-        <div
-          className={`tag-filter-wrap${fade.left ? ' has-fade-left' : ''}${fade.right ? ' has-fade-right' : ''}`}
-        >
-          <div
-            ref={tagRowRef}
-            className="tag-filter"
-            role="group"
-            aria-label="Filter by topic"
-            onScroll={updateFade}
-          >
-            <button
-              type="button"
-              className={`filter-chip${!activeTag ? ' is-active' : ''}`}
-              aria-pressed={!activeTag}
-              onClick={() => onTagToggle('')}
-            >
-              All topics
-            </button>
-            {tags.map((tag) => (
-              <button
-                key={tag.tag}
-                type="button"
-                className={`filter-chip${activeTag === tag.tag ? ' is-active' : ''}`}
-                aria-pressed={activeTag === tag.tag}
-                onClick={() => onTagToggle(tag.tag)}
-              >
-                #{tag.tag}
-                <span className="filter-count">{tag.count}</span>
-              </button>
-            ))}
-          </div>
-        </div>
+        <ScrollableTabs
+          label="Filter by topic"
+          tabs={tabItems}
+          activeId={activeTag}
+          onSelect={onTagToggle}
+          panelId={panelId}
+        />
       )}
     </div>
   );

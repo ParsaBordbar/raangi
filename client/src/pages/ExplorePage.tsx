@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowUpRight, ArrowsClockwise } from '@phosphor-icons/react';
 import type { Meta, PaletteItem } from '../types';
@@ -8,6 +8,8 @@ import { useDebouncedQuery, usePageTitle } from '../lib/hooks';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { FilterControls } from '../components/FilterControls';
+import { tabIdFor } from '../lib/tabs';
+import { useEntranceMotion } from '../lib/motion';
 import { PaletteCard } from '../components/PaletteCard';
 import { PaletteDetailDialog } from '../components/PaletteDetailDialog';
 
@@ -57,7 +59,9 @@ export function ExplorePage() {
   const [error, setError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
   const [activePalette, setActivePalette] = useState<PaletteItem | null>(null);
+  const locallyOpened = useRef<number | null>(null);
   const [likeBusy, setLikeBusy] = useState<number | null>(null);
+  const gridRef = useEntranceMotion<HTMLDivElement>(':scope > *', loading);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -104,10 +108,16 @@ export function ExplorePage() {
   // Deep links like /palettes?palette=12 open the palette dialog directly.
   useEffect(() => {
     if (requestedPaletteId === null) {
+      // A card click sets local state before the URL catches up; keep the dialog mounted in between.
+      if (locallyOpened.current !== null && activePalette?.id === locallyOpened.current) return;
+      locallyOpened.current = null;
       setActivePalette(null);
       return;
     }
-    if (activePalette?.id === requestedPaletteId) return;
+    if (activePalette?.id === requestedPaletteId) {
+      locallyOpened.current = null;
+      return;
+    }
     const controller = new AbortController();
     let alive = true;
     api
@@ -134,11 +144,13 @@ export function ExplorePage() {
   }, []);
 
   const openPalette = (palette: PaletteItem) => {
+    locallyOpened.current = palette.id;
     setActivePalette(palette);
     updateParams({ palette: String(palette.id) });
   };
 
   const closePalette = () => {
+    locallyOpened.current = null;
     setActivePalette(null);
     updateParams({ palette: null });
   };
@@ -241,92 +253,104 @@ export function ExplorePage() {
               tags={meta?.paletteTags ?? []}
               activeTag={tagParam}
               onTagToggle={(tag) => updateParams({ tag: tag && tag !== tagParam ? tag : null })}
+              panelId="palettes-results"
             />
           </div>
 
-          <div className={`results-bar${refetching ? ' is-refetching' : ''}`}>
-            <p aria-live="polite">{resultLabel}</p>
-            {hasFilters && (
-              <button type="button" className="text-btn" onClick={clearFilters}>
-                Clear filters
-              </button>
-            )}
-          </div>
-
-          {error ? (
-            <div className="state-panel" role="alert">
-              <h2>We couldn't load the palette wall.</h2>
-              <p>{error}</p>
-              <button type="button" className="btn btn-primary" onClick={() => setReloadKey((key) => key + 1)}>
-                Try again
-              </button>
-            </div>
-          ) : loading && items.length === 0 ? (
-            <div className="palette-grid" aria-busy="true" aria-label="Loading palettes">
-              {Array.from({ length: 6 }, (_, index) => (
-                <div key={index} className="palette-card-skeleton">
-                  <div className="skeleton skeleton-strip" />
-                  <div className="skeleton skeleton-line" />
-                  <div className="skeleton skeleton-line skeleton-line-short" />
-                </div>
-              ))}
-            </div>
-          ) : items.length === 0 ? (
-            <div className="state-panel state-empty">
-              <div className="empty-swatches" aria-hidden="true">
-                <span />
-                <span />
-                <span />
-                <span />
-                <span />
-              </div>
-              <h2>No palettes match that search.</h2>
-              <p>Try a different mood, hex code or topic. Good color is in here somewhere.</p>
-              {hasFilters ? (
-                <button type="button" className="btn btn-primary" onClick={clearFilters}>
+          <div
+            id="palettes-results"
+            role={meta?.paletteTags?.length ? 'tabpanel' : undefined}
+            aria-labelledby={meta?.paletteTags?.length ? tabIdFor('palettes-results', tagParam) : undefined}
+          >
+              <div className={`results-bar${refetching ? ' is-refetching' : ''}`}>
+              <p aria-live="polite">{resultLabel}</p>
+              {hasFilters && (
+                <button type="button" className="text-btn" onClick={clearFilters}>
                   Clear filters
                 </button>
-              ) : (
-                <Link to="/generator" className="btn btn-primary">
-                  Make a palette
-                  <span className="btn-chip" aria-hidden="true">
-                    <ArrowUpRight size={15} weight="bold" />
-                  </span>
-                </Link>
               )}
             </div>
-          ) : (
-            <>
-              <div className={`palette-grid${refetching ? ' is-refetching' : ''}`} aria-busy={loading}>
-                {items.map((palette) => (
-                  <PaletteCard
-                    key={palette.id}
-                    palette={palette}
-                    height="clamp(188px, 18vw, 224px)"
-                    onOpen={() => openPalette(palette)}
-                    onLike={() => handleLike(palette)}
-                    likeBusy={likeBusy === palette.id}
-                  />
+
+            {error ? (
+              <div className="state-panel" role="alert">
+                <h2>We couldn't load the palette wall.</h2>
+                <p>{error}</p>
+                <button type="button" className="btn btn-primary" onClick={() => setReloadKey((key) => key + 1)}>
+                  Try again
+                </button>
+              </div>
+            ) : loading && items.length === 0 ? (
+              <div className="palette-grid" aria-busy="true" aria-label="Loading palettes">
+                {Array.from({ length: 6 }, (_, index) => (
+                  <div key={index} className="palette-card-skeleton">
+                    <div className="skeleton skeleton-strip" />
+                    <div className="skeleton skeleton-line" />
+                    <div className="skeleton skeleton-line skeleton-line-short" />
+                  </div>
                 ))}
               </div>
-              {items.length < total && (
-                <div className="load-more">
-                  <button
-                    type="button"
-                    className="btn btn-ghost btn-lg"
-                    onClick={handleLoadMore}
-                    disabled={loadingMore}
-                  >
-                    {loadingMore ? 'Loading…' : 'Show more palettes'}
-                    {!loadingMore && <ArrowsClockwise size={17} aria-hidden="true" />}
-                  </button>
-                  <span>
-                    Showing {items.length} of {total}
-                  </span>
+            ) : items.length === 0 ? (
+              <div className="state-panel state-empty">
+                <div className="empty-swatches" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                  <span />
+                  <span />
                 </div>
-              )}
-            </>
-          )}
+                <h2>No palettes match that search.</h2>
+                <p>Try a different mood, hex code or topic. Good color is in here somewhere.</p>
+                {hasFilters ? (
+                  <button type="button" className="btn btn-primary" onClick={clearFilters}>
+                    Clear filters
+                  </button>
+                ) : (
+                  <Link to="/generator" className="btn btn-primary">
+                    Make a palette
+                    <span className="btn-chip" aria-hidden="true">
+                      <ArrowUpRight size={15} weight="bold" />
+                    </span>
+                  </Link>
+                )}
+              </div>
+            ) : (
+              <>
+                <div
+                  ref={gridRef}
+                  className={`palette-grid${refetching ? ' is-refetching' : ''}`}
+                  aria-busy={loading}
+                >
+                  {items.map((palette) => (
+                    <PaletteCard
+                      key={palette.id}
+                      palette={palette}
+                      height="clamp(188px, 18vw, 224px)"
+                      onOpen={() => openPalette(palette)}
+                      onLike={() => handleLike(palette)}
+                      likeBusy={likeBusy === palette.id}
+                      selected={activePalette?.id === palette.id}
+                    />
+                  ))}
+                </div>
+                {items.length < total && (
+                  <div className="load-more">
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-lg"
+                      onClick={handleLoadMore}
+                      disabled={loadingMore}
+                    >
+                      {loadingMore ? 'Loading…' : 'Show more palettes'}
+                      {!loadingMore && <ArrowsClockwise size={17} aria-hidden="true" />}
+                    </button>
+                    <span>
+                      Showing {items.length} of {total}
+                    </span>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
         </div>
       </section>
 
