@@ -11,6 +11,7 @@ interface PaletteCardProps {
   likeBusy?: boolean;
   height?: number | string;
   featured?: boolean;
+  selected?: boolean;
 }
 
 export function PaletteCard({
@@ -20,9 +21,10 @@ export function PaletteCard({
   likeBusy = false,
   height = 216,
   featured = false,
+  selected = false,
 }: PaletteCardProps) {
   return (
-    <article className={`palette-card${featured ? ' is-featured' : ''}`}>
+    <article className={`palette-card${featured ? ' is-featured' : ''}${selected ? ' is-selected' : ''}`}>
       <div className="palette-card-visual">
         <PalettePreview
           colors={palette.colors}

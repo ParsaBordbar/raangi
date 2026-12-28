@@ -1,10 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowUpRight, List, Plus, SignOut, X } from '@phosphor-icons/react';
+import {
+  ArrowUpRight,
+  CaretDown,
+  GearSix,
+  List,
+  Moon,
+  Plus,
+  SignOut,
+  X,
+} from '@phosphor-icons/react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { currentUrl, signInPath } from '../lib/auth';
 import { avatarPalette, initials } from '../lib/color';
+import { animateEntrance } from '../lib/motion';
 import { Logo } from './Logo';
 
 const LINKS = [
@@ -13,19 +23,57 @@ const LINKS = [
   { to: '/colors', label: 'Colors' },
 ];
 
+function useDesktopLayout() {
+  const [desktop, setDesktop] = useState(() => window.matchMedia('(min-width: 981px)').matches);
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 981px)');
+    const update = () => setDesktop(query.matches);
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+  return desktop;
+}
+
 export function Navbar() {
   const { user, loading, logout } = useAuth();
   const { toast } = useToast();
   const location = useLocation();
   const navigate = useNavigate();
+  const desktop = useDesktopLayout();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const profileRef = useRef<HTMLDivElement>(null);
+  const profileTriggerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     setMenuOpen(false);
+    setProfileOpen(false);
   }, [location.pathname, location.search]);
+
+  const showProfileMenu = desktop && profileOpen;
+
+  useEffect(() => {
+    if (!showProfileMenu) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!profileRef.current?.contains(event.target as Node)) setProfileOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setProfileOpen(false);
+        profileTriggerRef.current?.focus({ preventScroll: true });
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [showProfileMenu]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -41,6 +89,7 @@ export function Navbar() {
         : [];
 
     closeRef.current?.focus({ preventScroll: true });
+    const stopMotion = animateEntrance(menu, '.mobile-menu-link');
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
@@ -64,6 +113,7 @@ export function Navbar() {
     document.addEventListener('keydown', onKey);
     document.body.classList.add('menu-open');
     return () => {
+      stopMotion();
       document.removeEventListener('keydown', onKey);
       document.body.classList.remove('menu-open');
       toggle?.focus({ preventScroll: true });
@@ -71,6 +121,8 @@ export function Navbar() {
   }, [menuOpen]);
 
   const handleSignOut = async () => {
+    setProfileOpen(false);
+    setMenuOpen(false);
     try {
       await logout();
       toast('Signed out. See you soon.', 'success');
@@ -82,6 +134,15 @@ export function Navbar() {
 
   const signInTo = signInPath(currentUrl(location));
   const [avatarBg, avatarFg] = user ? avatarPalette(user.username) : ['#2F5BFF', '#FFFFFF'];
+  const avatar = user && (
+    <span
+      className="avatar avatar-sm"
+      style={{ background: avatarBg, color: avatarFg }}
+      aria-hidden="true"
+    >
+      {initials(user.name)}
+    </span>
+  );
 
   return (
     <>
@@ -108,31 +169,78 @@ export function Navbar() {
               <>
                 <Link to="/colors?add=1" className="btn btn-primary btn-sm nav-add">
                   <Plus size={16} weight="bold" aria-hidden="true" />
-                  Add color
+                  <span className="nav-add-label">Add color</span>
                 </Link>
-                <Link
-                  to={`/u/${user.username}`}
-                  className="nav-user"
-                  aria-label={`Your profile, ${user.name}`}
-                >
-                  <span
-                    className="avatar avatar-sm"
-                    style={{ background: avatarBg, color: avatarFg }}
-                    aria-hidden="true"
+                {desktop ? (
+                  <div className="nav-profile" ref={profileRef}>
+                    <button
+                      ref={profileTriggerRef}
+                      type="button"
+                      className="nav-user"
+                      aria-label={`Account menu for ${user.name}`}
+                      aria-haspopup="menu"
+                      aria-expanded={showProfileMenu}
+                      aria-controls="profile-dropdown"
+                      onClick={() => setProfileOpen((open) => !open)}
+                    >
+                      {avatar}
+                      <span className="nav-username">@{user.username}</span>
+                      <CaretDown size={12} weight="bold" className="nav-profile-caret" aria-hidden="true" />
+                    </button>
+                    {showProfileMenu && (
+                      <div
+                        id="profile-dropdown"
+                        className="profile-dropdown"
+                        role="menu"
+                        aria-label="Account"
+                      >
+                        <div className="profile-dropdown-head">
+                          <strong>{user.name}</strong>
+                          <small>@{user.username}</small>
+                        </div>
+                        <Link
+                          to={`/u/${user.username}`}
+                          role="menuitem"
+                          className="profile-dropdown-item"
+                          onClick={() => setProfileOpen(false)}
+                        >
+                          Your profile
+                          <ArrowUpRight size={15} aria-hidden="true" />
+                        </Link>
+                        <div className="profile-dropdown-visual" aria-hidden="true">
+                          <span className="profile-dropdown-row">
+                            <Moon size={17} />
+                            <span>Dark Mode</span>
+                            <span className="visual-switch" />
+                          </span>
+                          <span className="profile-dropdown-row">
+                            <GearSix size={17} />
+                            <span>Settings</span>
+                            <ArrowUpRight size={14} />
+                          </span>
+                        </div>
+                        <div className="profile-dropdown-sep" />
+                        <button
+                          type="button"
+                          role="menuitem"
+                          className="profile-dropdown-signout"
+                          onClick={handleSignOut}
+                        >
+                          <SignOut size={17} aria-hidden="true" />
+                          Sign Out
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <Link
+                    to={`/u/${user.username}`}
+                    className="nav-user nav-user-compact"
+                    aria-label={`Your profile, ${user.name}`}
                   >
-                    {initials(user.name)}
-                  </span>
-                  <span className="nav-username">@{user.username}</span>
-                </Link>
-                <button
-                  type="button"
-                  className="icon-btn nav-signout"
-                  onClick={handleSignOut}
-                  aria-label="Sign out"
-                  title="Sign out"
-                >
-                  <SignOut size={19} aria-hidden="true" />
-                </button>
+                    {avatar}
+                  </Link>
+                )}
               </>
             ) : (
               <>
@@ -184,12 +292,11 @@ export function Navbar() {
             </button>
           </div>
           <nav className="mobile-menu-links" aria-label="Mobile primary">
-            {LINKS.map((link, index) => (
+            {LINKS.map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
                 className="mobile-menu-link"
-                style={{ animationDelay: `${80 + index * 70}ms` }}
                 onClick={() => setMenuOpen(false)}
               >
                 <span>{link.label}</span>
@@ -221,9 +328,9 @@ export function Navbar() {
                   <Plus size={18} weight="bold" aria-hidden="true" />
                   Add a color
                 </Link>
-                <button type="button" className="btn btn-ghost btn-block" onClick={handleSignOut}>
+                <button type="button" className="btn btn-danger btn-block mobile-menu-signout" onClick={handleSignOut}>
                   <SignOut size={18} aria-hidden="true" />
-                  Sign out
+                  Sign Out
                 </button>
               </>
             ) : (
