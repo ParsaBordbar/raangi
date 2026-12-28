@@ -10,29 +10,6 @@ interface ModalProps {
   busy?: boolean;
 }
 
-// Reference-counted scroll lock with deferred release. React StrictMode mounts,
-// cleans up and remounts effects synchronously; removing the class immediately
-// in cleanup caused a visible add → remove → add flicker on touch viewports.
-let activeModals = 0;
-let releaseQueued = false;
-
-function lockBodyScroll() {
-  activeModals += 1;
-  releaseQueued = false;
-  document.body.classList.add('modal-open');
-}
-
-function unlockBodyScroll() {
-  activeModals = Math.max(0, activeModals - 1);
-  if (activeModals > 0) return;
-  releaseQueued = true;
-  queueMicrotask(() => {
-    if (!releaseQueued) return;
-    releaseQueued = false;
-    if (activeModals === 0) document.body.classList.remove('modal-open');
-  });
-}
-
 /**
  * Native <dialog> wrapper: focus trapping, Escape handling and top-layer rendering come from the browser.
  * Mount this component to open it, unmount it to close it.
@@ -41,37 +18,24 @@ export function Modal({ title, onClose, children, size = 'md', busy = false }: M
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const previousFocus = useRef<Element | null>(null);
-  const cancelCleanup = useRef<(() => void) | null>(null);
   const titleId = useId();
 
   useEffect(() => {
     const dialog = dialogRef.current;
-    if (previousFocus.current === null) previousFocus.current = document.activeElement;
+    previousFocus.current = document.activeElement;
     if (dialog && !dialog.open) dialog.showModal();
-    lockBodyScroll();
-
+    document.body.classList.add('modal-open');
     const firstField = dialog?.querySelector<HTMLElement>(
       'input:not([type="hidden"]), textarea, select'
     );
     (firstField ?? closeRef.current)?.focus({ preventScroll: true });
-
-    let cancelled = false;
-    cancelCleanup.current = () => {
-      cancelled = true;
-    };
-
     return () => {
-      cancelCleanup.current = null;
-      unlockBodyScroll();
-      const element = dialog;
+      document.body.classList.remove('modal-open');
+      if (dialog?.open) dialog.close();
       const previous = previousFocus.current;
-      queueMicrotask(() => {
-        if (cancelled) return;
-        if (element?.open) element.close();
-        if (previous instanceof HTMLElement && document.contains(previous)) {
-          previous.focus({ preventScroll: true });
-        }
-      });
+      if (previous instanceof HTMLElement && document.contains(previous)) {
+        previous.focus({ preventScroll: true });
+      }
     };
   }, []);
 
