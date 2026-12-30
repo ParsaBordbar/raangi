@@ -13,7 +13,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { currentUrl, signInPath } from '../lib/auth';
-import { avatarPalette, initials } from '../lib/color';
+import { Avatar } from './Avatar';
 import { animateEntrance } from '../lib/motion';
 import { Logo } from './Logo';
 
@@ -133,15 +133,8 @@ export function Navbar() {
   };
 
   const signInTo = signInPath(currentUrl(location));
-  const [avatarBg, avatarFg] = user ? avatarPalette(user.username) : ['#2F5BFF', '#FFFFFF'];
   const avatar = user && (
-    <span
-      className="avatar avatar-sm"
-      style={{ background: avatarBg, color: avatarFg }}
-      aria-hidden="true"
-    >
-      {initials(user.name)}
-    </span>
+    <Avatar name={user.name} username={user.username} avatar={user.avatar} className="avatar avatar-sm" />
   );
 
   return (
@@ -312,13 +305,7 @@ export function Navbar() {
                   className="mobile-account"
                   onClick={() => setMenuOpen(false)}
                 >
-                  <span
-                    className="avatar"
-                    style={{ background: avatarBg, color: avatarFg }}
-                    aria-hidden="true"
-                  >
-                    {initials(user.name)}
-                  </span>
+                  <Avatar name={user.name} username={user.username} avatar={user.avatar} className="avatar" />
                   <span>
                     <strong>{user.name}</strong>
                     <small>@{user.username}</small>

@@ -9,23 +9,42 @@ export function TisphoonHero() {
   useEffect(() => {
     const element = scene.current;
     if (!element) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let target = 0;
+    let current = 0;
     let frame = 0;
-    function paint() {
-      frame = 0;
+    let running = false;
+
+    function measure() {
       if (!element) return;
-      const distance = Math.min(element.offsetHeight, Math.max(0, -element.getBoundingClientRect().top));
-      element.style.setProperty('--travel', distance + 'px');
+      target = Math.min(element.offsetHeight, Math.max(0, -element.getBoundingClientRect().top));
+      if (!running) {
+        running = true;
+        frame = requestAnimationFrame(tick);
+      }
     }
-    function schedule() {
-      if (!frame) frame = requestAnimationFrame(paint);
+
+    // Damped follow: each frame closes 12% of the gap, so layers glide
+    // to their scroll position instead of snapping to it.
+    function tick() {
+      if (!element) return;
+      current += (target - current) * 0.12;
+      if (Math.abs(target - current) < 0.1) current = target;
+      const progress = element.offsetHeight > 0 ? current / element.offsetHeight : 0;
+      element.style.setProperty('--travel', current.toFixed(2) + 'px');
+      element.style.setProperty('--p', Math.min(1, progress).toFixed(4));
+      if (current !== target) frame = requestAnimationFrame(tick);
+      else running = false;
     }
-    paint();
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
+
+    measure();
+    window.addEventListener('scroll', measure, { passive: true });
+    window.addEventListener('resize', measure);
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
+      window.removeEventListener('scroll', measure);
+      window.removeEventListener('resize', measure);
     };
   }, []);
 
@@ -49,16 +68,16 @@ export function TisphoonHero() {
         <path className="tis-river" fill="#59c7bd" d="M0 171q202-26 428-8t388-9q-140 38-351 26T0 201Z"/>
         <path fill="#2b1733" d="M0 201q170-39 358-6t372-4q204-37 470-26v75H0Z"/>
       </svg>
-      {/* Sasanian bird, plant, and tree motifs by Zarei, via library.eranshahr.com. */}
-      <div className="tis-grove" aria-hidden="true">
-        <span /><span /><span />
-      </div>
-      <div className="tis-bird" aria-hidden="true" />
+      {/* The royal hunt at Tisphoon — scene by Zarei, via library.eranshahr.com. */}
       <div className="tis-hunt" aria-hidden="true" />
-      <div className="tis-branches" aria-hidden="true" />
+      <div className="tis-dusk" aria-hidden="true" />
       <div className="tis-copy shell">
         <p className="tis-location">Tisphoon <span aria-hidden="true">/</span> The royal hunt</p>
-        <h1 id="tisphoon-title">Find your<br/>favorite <i>color.</i></h1>
+        <h1 id="tisphoon-title">Find your<br/>favorite <i>Raang.</i></h1>
+        <p className="tis-sub">
+          The open library of Persian colors — lajvard, firouzeh, zaaferani — named in the
+          language that named them.
+        </p>
         <div className="tis-links">
           <Link to="/palettes">Explore palettes <ArrowUpRight aria-hidden="true" /></Link>
           <Link to="/colors">Browse colors</Link>

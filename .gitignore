@@ -1,0 +1,11 @@
+# Runtime data — the seeded SQLite DB lives here on machines that run the server
+data/raangidb
+data/*.db
+data/*.db-journal
+
+# Local screenshots / shot tooling output
+client/.shots/
+
+# OS / editor noise
+.DS_Store
+*.log

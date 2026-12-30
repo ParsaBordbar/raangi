@@ -6,6 +6,7 @@ export interface UserRow {
   username: string;
   name: string;
   bio: string;
+  avatar: string | null;
   password_hash: string;
   created_at: string;
 }
@@ -20,6 +21,7 @@ export interface UserProfile {
   username: string;
   name: string;
   bio: string;
+  avatar: string | null;
   createdAt: string;
   stats: UserStats;
   id?: number;
@@ -29,6 +31,7 @@ export interface UserProfile {
 export interface CreatorSummary {
   username: string;
   name: string;
+  avatar: string | null;
   colors: number;
   palettes: number;
 }
@@ -92,6 +95,7 @@ export function profileFor(user: UserRow, privateFields = false): UserProfile {
     username: user.username,
     name: user.name,
     bio: user.bio,
+    avatar: user.avatar,
     createdAt: user.created_at,
     stats,
     ...(privateFields ? { id: user.id, email: user.email } : {}),
@@ -100,7 +104,7 @@ export function profileFor(user: UserRow, privateFields = false): UserProfile {
 
 export function listCreators(): CreatorSummary[] {
   return all<CreatorSummary>(
-    `SELECT username,name,
+    `SELECT username,name,avatar,
       (SELECT count(*) FROM colors WHERE created_by=u.id) AS colors,
       (SELECT count(*) FROM palettes WHERE created_by=u.id) AS palettes
       FROM users u

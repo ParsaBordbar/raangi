@@ -4,6 +4,7 @@ CREATE TABLE users (
     username TEXT NOT NULL UNIQUE COLLATE NOCASE,
     name TEXT NOT NULL,
     bio TEXT NOT NULL DEFAULT '',
+    avatar TEXT,
     password_hash TEXT NOT NULL,
     created_at TEXT NOT NULL
   );

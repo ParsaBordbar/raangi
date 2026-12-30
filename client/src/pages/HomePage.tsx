@@ -3,7 +3,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, Plus } from '@phosphor-icons/react';
 import type { ColorItem, Meta, PaletteItem } from '../types';
 import { api } from '../lib/api';
-import { avatarPalette, errorMessage, initials } from '../lib/color';
+import { errorMessage } from '../lib/color';
+import { Avatar } from '../components/Avatar';
 import { GEN_MODES } from '../lib/generator';
 import { usePageTitle } from '../lib/hooks';
 import { useAuth } from '../context/AuthContext';
@@ -34,7 +35,7 @@ const VIBE_COLORS: Record<string, { bg: string; fg: string }> = {
 };
 
 export function HomePage() {
-  usePageTitle('Raangi — Find your next favorite color');
+  usePageTitle('Raangi — Persian colors, find your favorite');
   const { user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -121,7 +122,7 @@ export function HomePage() {
                   Palettes worth stealing.
                 </h2>
                 <p className="section-sub">
-                  Most-loved combinations from the community. Take them, remix them, make them yours.
+                  Most-loved Persian palettes from the community. Take them, remix them, make them yours.
                 </p>
               </div>
               <Link to="/palettes" className="text-link section-link">
@@ -179,10 +180,11 @@ export function HomePage() {
             <div className="section-head">
               <div>
                 <h2 id="home-library-title" className="section-title display">
-                  One library. Everyone's colors.
+                  A living library of Persian colors.
                 </h2>
                 <p className="section-sub">
-                  Add a shade you love. It joins the public shelf, credited to you and ready for anyone to use.
+                  From lajvard to zaaferani — add a shade you love. It joins the public shelf, credited
+                  to you and ready for anyone to use.
                 </p>
               </div>
             </div>
@@ -198,26 +200,19 @@ export function HomePage() {
           ) : (
             <div className="bento">
               <Reveal className="bento-cell bento-ink">
-                <div className="bento-ink-art" aria-hidden="true">
-                  <span className="art-swatch art-swatch-one" />
-                  <span className="art-swatch art-swatch-two" />
-                  <span className="art-swatch art-swatch-three" />
-                  <span className="art-swatch art-swatch-four" />
-                </div>
                 <div className="bento-ink-copy">
-                  <span className="tile-label tile-label-light">Public by default</span>
                   <h3 className="bento-heading display">
                     Your color.
                     <br />
                     Everyone's palette.
                   </h3>
                   <p>
-                    Every shade you add goes on the public shelf, signed with your name and free for designers
-                    anywhere to pick up.
+                    Every shade you add — a Persian classic or a color only you can name — goes on the
+                    public shelf, signed with your name and free for designers anywhere to pick up.
                   </p>
                   <Link
                     to={user ? '/colors?add=1' : '/auth?mode=signup&next=%2Fcolors%3Fadd%3D1'}
-                    className="btn btn-white"
+                    className="btn btn-gold"
                   >
                     <Plus size={17} weight="bold" aria-hidden="true" />
                     Add a color
@@ -227,8 +222,7 @@ export function HomePage() {
                   </Link>
                 </div>
                 <p className="bento-live">
-                  <span className="live-dot" aria-hidden="true" />
-                  {meta.stats.colors} public colors · {meta.stats.palettes} palettes · {meta.stats.creators} creators
+                  {meta.stats.colors} public colors, {meta.stats.palettes} palettes, {meta.stats.creators} creators.
                 </p>
               </Reveal>
 
@@ -298,12 +292,14 @@ export function HomePage() {
                 <div className="people-side">
                   <div className="people-grid">
                     {meta.creators.map((creator) => {
-                      const [bg, fg] = avatarPalette(creator.username);
                       return (
                         <Link key={creator.username} to={`/u/${creator.username}`} className="person-chip">
-                          <span className="avatar avatar-sm" style={{ background: bg, color: fg }} aria-hidden="true">
-                            {initials(creator.name)}
-                          </span>
+                          <Avatar
+                            name={creator.name}
+                            username={creator.username}
+                            avatar={creator.avatar}
+                            className="avatar avatar-sm"
+                          />
                           <span className="person-text">
                             <strong>{creator.name}</strong>
                             <small>@{creator.username}</small>
@@ -333,19 +329,20 @@ export function HomePage() {
           <Reveal>
             <div className="cta-band">
               <div className="cta-band-bars" aria-hidden="true">
-                <span style={{ background: '#FF8A6E' }} />
-                <span style={{ background: '#F6D565' }} />
-                <span style={{ background: '#A9E8C5' }} />
-                <span style={{ background: '#2F5BFF' }} />
-                <span style={{ background: '#FFFFFF' }} />
+                <span style={{ background: '#f2c14e' }} />
+                <span style={{ background: '#1ba6a0' }} />
+                <span style={{ background: '#1c39bb' }} />
+                <span style={{ background: '#b1323f' }} />
+                <span style={{ background: '#8fae4b' }} />
+                <span style={{ background: '#fdf3df' }} />
               </div>
               <div className="cta-band-copy">
                 <h2 className="display">Put your colors on the map.</h2>
-                <p>Free to join. Everything you share is public, credited to you, and ready for the world to use.</p>
+                <p>Free to join. Every color you share is public, credited to you, and ready for the world to use.</p>
                 <div className="cta-band-actions">
                   <Link
                     to={user ? `/u/${user.username}` : '/auth?mode=signup'}
-                    className="btn btn-white btn-lg"
+                    className="btn btn-gold btn-lg"
                   >
                     {user ? 'View your profile' : 'Create your profile'}
                     <span className="btn-chip" aria-hidden="true">

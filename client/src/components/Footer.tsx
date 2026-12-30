@@ -7,7 +7,7 @@ export function Footer() {
       <div className="shell footer-grid">
         <div className="footer-brand">
           <Logo />
-          <p>A public color library for people who notice the difference between blue and blue.</p>
+          <p>A public library of Persian colors, for people who know lajvard from plain blue.</p>
         </div>
         <div className="footer-col">
           <h3>Play</h3>
@@ -19,7 +19,6 @@ export function Footer() {
           <h3>Community</h3>
           <Link to="/colors?add=1">Add a color</Link>
           <Link to="/auth?mode=signup">Create a profile</Link>
-          <Link to="/u/demo">Demo profile</Link>
         </div>
         <div className="footer-col">
           <h3>Good to know</h3>

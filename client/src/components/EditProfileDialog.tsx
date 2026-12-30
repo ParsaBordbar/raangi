@@ -2,7 +2,7 @@ import { useId, useState, type FormEvent } from 'react';
 import { ArrowUpRight, WarningCircle } from '@phosphor-icons/react';
 import type { AuthUser } from '../types';
 import { ApiError } from '../lib/api';
-import { avatarPalette, initials } from '../lib/color';
+import { Avatar } from './Avatar';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { Modal } from './Modal';
@@ -21,7 +21,6 @@ export function EditProfileDialog({ user, onClose, onSaved }: EditProfileDialogP
   const [bio, setBio] = useState(user.bio);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
-  const [avatarBg, avatarFg] = avatarPalette(user.username);
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -51,9 +50,12 @@ export function EditProfileDialog({ user, onClose, onSaved }: EditProfileDialogP
     <Modal title="Edit your profile" onClose={onClose} size="sm" busy={submitting}>
       <form className="form-stack" onSubmit={handleSubmit} noValidate>
         <div className="edit-profile-id">
-          <span className="avatar avatar-lg" style={{ background: avatarBg, color: avatarFg }} aria-hidden="true">
-            {initials(name.trim() || user.name)}
-          </span>
+          <Avatar
+            name={name.trim() || user.name}
+            username={user.username}
+            avatar={user.avatar}
+            className="avatar avatar-lg"
+          />
           <div>
             <strong>@{user.username}</strong>
             <p>Usernames are permanent so your profile link never breaks.</p>

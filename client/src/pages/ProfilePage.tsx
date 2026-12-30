@@ -3,7 +3,8 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'reac
 import { ArrowUpRight, PencilSimple, Plus } from '@phosphor-icons/react';
 import type { ColorItem, PaletteItem, ProfileResponse } from '../types';
 import { api, ApiError } from '../lib/api';
-import { avatarPalette, errorMessage, formatMonthYear, initials } from '../lib/color';
+import { errorMessage, formatMonthYear } from '../lib/color';
+import { Avatar } from '../components/Avatar';
 import { usePageTitle } from '../lib/hooks';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -238,7 +239,6 @@ export function ProfilePage() {
     );
   }
 
-  const [avatarBg, avatarFg] = avatarPalette(profile.user.username);
   const { stats } = profile.user;
   const activeList = tab === 'palettes' ? profile.palettes : profile.colors;
 
@@ -255,9 +255,12 @@ export function ProfilePage() {
               <span style={{ background: '#101014' }} />
             </div>
             <div className="profile-main">
-              <span className="avatar avatar-xl" style={{ background: avatarBg, color: avatarFg }} aria-hidden="true">
-                {initials(profile.user.name)}
-              </span>
+              <Avatar
+                name={profile.user.name}
+                username={profile.user.username}
+                avatar={profile.user.avatar}
+                className="avatar avatar-xl"
+              />
               <div className="profile-id">
                 <h1 className="profile-name display">{profile.user.name}</h1>
                 <p className="profile-handle">

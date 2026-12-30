@@ -1,5 +1,6 @@
 .tisphoon {
   --travel: 0px;
+  --p: 0;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -7,10 +8,11 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  background: linear-gradient(180deg, #2c86b5 0%, #1d5da6 46%, #1c39bb 100%);
+  /* Firouzeh sky fading through lajvard dusk into the eggplant night of the city silhouette. */
+  background: linear-gradient(180deg, #1ba6a0 0%, #1a4fc0 52%, #1c39bb 82%, #2b1733 100%);
   color: #fdf3df;
 }
-.tis-city, .tis-sun, .tis-hunt { position: absolute; pointer-events: none; z-index: -1; }
+.tis-city, .tis-sun, .tis-hunt, .tis-dusk { position: absolute; pointer-events: none; z-index: -1; }
 .tis-sun {
   width: clamp(220px, 29vw, 480px);
   aspect-ratio: 1;
@@ -20,7 +22,13 @@
   top: 7%;
   box-shadow: 0 0 0 9px rgba(255, 255, 255, 0.16), 0 0 0 11px rgba(242, 193, 78, 0.65);
 }
-.tis-city { width: 100%; height: 44%; bottom: 0; }
+/* Dusk veil — the hunt slides into night as the visitor scrolls on. */
+.tis-dusk {
+  inset: 0;
+  background: linear-gradient(180deg, rgba(43, 23, 51, 0) 0%, rgba(43, 23, 51, 0.55) 100%);
+  opacity: var(--p);
+}
+.tis-city { width: 100%; height: 44%; bottom: 0; transform: scaleX(-1); }
 .tis-hunt {
   right: 6%;
   bottom: 10%;
@@ -36,6 +44,7 @@
 .tis-location span { margin: 0 .7em; color: #f5a38f; }
 .tis-copy h1 { margin: .2em 0 .32em; font: 500 clamp(4.5rem, 8.6vw, 9.5rem)/.87 Georgia, serif; letter-spacing: -.075em; }
 .tis-copy h1 i { color: #f5c95d; }
+.tis-sub { max-width: 46ch; margin: 0 0 1.6em; font-size: clamp(1rem, 1.5vw, 1.15rem); line-height: 1.6; color: rgba(253, 243, 223, .82); }
 @media (max-width: 700px) {
   .tis-copy h1 i { color: #fdf3df; }
 }
@@ -43,16 +52,29 @@
 .tis-links { gap: 1.4rem; flex-wrap: wrap; }
 .tis-links a { gap: .75rem; font-weight: 700; font-size: .9rem; }
 .tis-links a:first-child { padding: .8rem 1.25rem; background: #f4c95d; border-radius: 100px; color: #2b1733; box-shadow: 0 12px 26px -16px rgba(12, 22, 58, 0.75); }
-.tis-links a:last-child { color: #fdf3df; }
+.tis-links a:last-child { padding: .8rem 1.25rem; background: #101014; border-radius: 100px; color: #fdf3df; box-shadow: 0 12px 26px -16px rgba(12, 22, 58, 0.75); }
 .tis-links a:hover, .tis-foot a:hover { text-decoration: underline; }
 .tis-foot { position: absolute; inset: auto 0 1.35rem; justify-content: space-between; color: #fdf3df; }
 .tis-foot a { gap: .75em; }
 .tis-swatches { width: 132px; height: 8px; border-radius: 999px; background: linear-gradient(90deg, #f2c14e 0 16.66%, #1ba6a0 0 33.33%, #1c39bb 0 50%, #b1323f 0 66.66%, #8fae4b 0 83.33%, #fdf3df 0); }
 #home-generator { scroll-margin-top: 85px; padding-block: clamp(32px,5vw,76px); }
 @media (prefers-reduced-motion: no-preference) {
-  .tis-sun { transform: translateY(calc(var(--travel) * .32)); }
-  .tis-city { transform: translateY(calc(var(--travel) * .13)); }
-  .tis-hunt { transform: translateX(calc(var(--travel) * -.16)); }
+  /* Far layers drift slow, near layers drift against the scroll. */
+  .tis-sun {
+    transform: translateY(calc(var(--travel) * .38)) scale(calc(1 + var(--p) * .07));
+    animation: sunBreathe 5.5s ease-in-out infinite alternate;
+  }
+  .tis-city { transform: translateY(calc(var(--travel) * .14)) scaleX(-1); }
+  .tis-hunt { transform: translateX(calc(var(--travel) * -.18)); }
+  /* The copy lingers a beat longer than the scene, then lets go. */
+  .tis-copy {
+    transform: translateY(calc(var(--travel) * .22));
+    opacity: calc(1 - var(--p) * 1.15);
+  }
+}
+@keyframes sunBreathe {
+  from { box-shadow: 0 0 0 9px rgba(255, 255, 255, 0.16), 0 0 0 11px rgba(242, 193, 78, 0.65); }
+  to { box-shadow: 0 0 0 13px rgba(255, 255, 255, 0.22), 0 0 0 15px rgba(242, 193, 78, 0.42); }
 }
 @media (max-width: 700px) {
   .tisphoon { min-height: max(650px, 88svh); justify-content: flex-start; }
@@ -62,54 +84,7 @@
   .tis-sun { left: 65%; }
 }
 
-.tis-grove, .tis-bird, .tis-branches {
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-}
-.tis-grove {
-  bottom: 11%;
-  left: 12%;
-  width: clamp(125px, 17vw, 260px);
-  display: flex;
-  align-items: flex-end;
-}
-.tis-grove span, .tis-bird, .tis-branches {
-  mask: var(--motif) center / contain no-repeat;
-}
-.tis-grove span {
-  --motif: url('/eranshahr/plant.webp');
-  flex: 1;
-  aspect-ratio: .62;
-  background: #173c70;
-}
-.tis-grove span:nth-child(2) { flex: 1.55; margin-inline: -12%; }
-.tis-bird {
-  --motif: url('/eranshahr/bird.webp');
-  left: 38%;
-  bottom: 9%;
-  width: clamp(54px, 7vw, 110px);
-  aspect-ratio: 1;
-  background: #f3cf78;
-}
-.tis-branches {
-  --motif: url('/eranshahr/tree.webp');
-  right: -9%;
-  bottom: -7%;
-  width: clamp(200px, 25vw, 430px);
-  aspect-ratio: 1;
-  background: #2b1733;
-  rotate: -22deg;
-}
 @media (prefers-reduced-motion: no-preference) {
-  .tis-ridge { transform: translateY(calc(var(--travel) * .052)); }
-  .tis-river { transform: translateX(calc(var(--travel) * -.05)); }
-  .tis-grove { transform: translateY(calc(var(--travel) * .09)); }
-  .tis-bird { transform: translateX(calc(var(--travel) * -.08)); }
-  .tis-branches { transform: translateX(calc(var(--travel) * -.22)); }
-}
-@media (max-width: 700px) {
-  .tis-grove { left: -4%; }
-  .tis-bird { left: 27%; bottom: 8%; }
-  .tis-branches { right: -22%; bottom: -3%; }
+  .tis-ridge { transform: translateY(calc(var(--travel) * .06)); }
+  .tis-river { transform: translateX(calc(var(--travel) * -.06)); }
 }

@@ -10,6 +10,7 @@ export interface AuthUser {
   username: string;
   name: string;
   bio: string;
+  avatar?: string | null;
   createdAt: string;
   stats: UserStats;
 }
@@ -18,6 +19,7 @@ export interface PublicProfile {
   username: string;
   name: string;
   bio: string;
+  avatar?: string | null;
   createdAt: string;
   stats: UserStats;
 }
@@ -25,6 +27,7 @@ export interface PublicProfile {
 export interface CreatorSummary {
   username: string;
   name: string;
+  avatar?: string | null;
   colors: number;
   palettes: number;
 }

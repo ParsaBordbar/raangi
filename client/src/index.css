@@ -213,16 +213,6 @@ img {
   }
 }
 
-@keyframes pulseDot {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgba(85, 230, 165, 0.55);
-  }
-  60% {
-    box-shadow: 0 0 0 7px rgba(85, 230, 165, 0);
-  }
-}
-
 @keyframes toastIn {
   from {
     opacity: 0;
@@ -422,15 +412,26 @@ img {
   transform: translateY(-1px);
 }
 
+/* Hero gold — the Tisphoon primary button, reused on lapis fields. */
+.btn-gold {
+  background: #f4c95d;
+  color: #2b1733;
+}
+
+.btn-gold:hover:not(:disabled) {
+  background: #f7d67f;
+  transform: translateY(-1px);
+}
+
 .btn-outline-light {
   background: transparent;
-  border-color: rgba(255, 255, 255, 0.32);
-  color: #fff;
+  border-color: rgba(253, 243, 223, 0.4);
+  color: #fdf3df;
 }
 
 .btn-outline-light:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(253, 243, 223, 0.1);
+  border-color: rgba(253, 243, 223, 0.7);
   transform: translateY(-1px);
 }
 
@@ -504,9 +505,14 @@ img {
   color: #fff;
 }
 
+.btn-gold .btn-chip {
+  background: #2b1733;
+  color: #f4c95d;
+}
+
 .btn-outline-light .btn-chip {
-  background: rgba(255, 255, 255, 0.16);
-  color: #fff;
+  background: rgba(253, 243, 223, 0.16);
+  color: #fdf3df;
 }
 
 .icon-btn {
@@ -942,6 +948,12 @@ img {
   line-height: 1;
   user-select: none;
   box-shadow: inset 0 0 0 1px rgba(16, 16, 20, 0.08);
+}
+
+.avatar-photo {
+  display: block;
+  object-fit: cover;
+  padding: 0;
 }
 
 .avatar-sm {
@@ -1967,104 +1979,30 @@ img {
   padding: clamp(26px, 3vw, 38px);
   overflow: hidden;
   position: relative;
-  background:
-    radial-gradient(90% 70% at 100% 0%, rgba(47, 91, 255, 0.38), transparent 60%),
-    radial-gradient(70% 60% at 0% 100%, rgba(255, 138, 110, 0.16), transparent 62%),
-    var(--ink);
-  color: #fff;
+  background: linear-gradient(180deg, #274fb0 0%, #1c39bb 100%);
+  color: #fdf3df;
 }
 
-.bento-ink-art {
-  position: relative;
-  width: min(100%, 480px);
-  height: 184px;
-  margin: -4px 0 22px;
-  flex: none;
-}
-
-.art-swatch {
-  position: absolute;
-  display: block;
-  border-radius: 20px;
-  box-shadow:
-    0 22px 38px -18px rgba(0, 0, 0, 0.65),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.16);
-  transition: transform 0.6s var(--ease-spring);
-}
-
-.art-swatch::after {
+/* One Sasanian watermark per box — the openwork floral medallion, inked pearl over lapis
+   like the auth panel's inverted textile corners. Solid-fill patterns stay out. */
+.bento-ink::before {
   content: '';
   position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 12px;
-  height: 22px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.2);
+  top: -64px;
+  right: -78px;
+  width: 300px;
+  height: 300px;
+  background: url('/eranshahr/Sasanian Circular Floral Pattern.svg') no-repeat center / contain;
+  filter: invert(1);
+  opacity: 0.13;
+  transform: rotate(8deg);
+  pointer-events: none;
 }
 
-.art-swatch-one {
-  top: 4px;
-  left: 0;
-  width: 148px;
-  height: 172px;
-  background: linear-gradient(155deg, #4f75ff, var(--cobalt) 58%, #1b3bc4);
-  transform: rotate(-8deg);
-}
-
-.art-swatch-two {
-  top: 34px;
-  left: 116px;
-  width: 112px;
-  height: 132px;
-  background: linear-gradient(155deg, #ffa48c, var(--coral) 60%, #e46a4f);
-  transform: rotate(6deg);
-}
-
-.art-swatch-two::after {
-  background: rgba(16, 16, 20, 0.72);
-}
-
-.art-swatch-three {
-  top: 12px;
-  left: 214px;
-  width: 104px;
-  height: 122px;
-  background: linear-gradient(155deg, #ffe28c, var(--yellow) 60%, #e9bd3d);
-  transform: rotate(-3deg);
-}
-
-.art-swatch-three::after {
-  background: rgba(16, 16, 20, 0.72);
-}
-
-.art-swatch-four {
-  top: 50px;
-  left: 312px;
-  width: 86px;
-  height: 104px;
-  background: linear-gradient(155deg, #c4f5da, var(--mint) 60%, #7fcca5);
-  transform: rotate(11deg);
-}
-
-.art-swatch-four::after {
-  background: rgba(16, 16, 20, 0.72);
-}
-
-.bento-ink:hover .art-swatch-one {
-  transform: rotate(-11deg) translateY(-4px);
-}
-
-.bento-ink:hover .art-swatch-two {
-  transform: rotate(9deg) translateY(-6px);
-}
-
-.bento-ink:hover .art-swatch-three {
-  transform: rotate(-5deg) translateY(-5px);
-}
-
-.bento-ink:hover .art-swatch-four {
-  transform: rotate(15deg) translateY(-4px);
+.bento-ink-copy,
+.bento-live {
+  position: relative;
+  z-index: 1;
 }
 
 .bento-ink-copy {
@@ -2079,7 +2017,7 @@ img {
   max-width: 12ch;
   font-size: clamp(2.1rem, 3.7vw, 3.25rem);
   font-weight: 750;
-  color: #fff;
+  color: #fdf3df;
 }
 
 .bento-ink-copy p {
@@ -2087,7 +2025,7 @@ img {
   margin-bottom: 24px;
   font-size: 0.96rem;
   line-height: 1.62;
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(253, 243, 223, 0.74);
 }
 
 .bento-ink-copy .btn {
@@ -2095,27 +2033,11 @@ img {
 }
 
 .bento-live {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
   margin-top: 22px;
   padding-top: 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  color: rgba(255, 255, 255, 0.62);
-}
-
-.live-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #55e6a5;
-  flex: none;
-  animation: pulseDot 2.4s ease-out infinite;
+  border-top: 1px solid rgba(253, 243, 223, 0.16);
+  font-size: 0.88rem;
+  color: rgba(253, 243, 223, 0.66);
 }
 
 .tile-label {
@@ -2131,11 +2053,6 @@ img {
   line-height: 1;
   background: rgba(16, 16, 20, 0.07);
   color: var(--ink);
-}
-
-.tile-label-light {
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
 }
 
 .tile-label-flow {
@@ -2416,13 +2333,11 @@ img {
   padding: clamp(28px, 4.6vw, 62px);
   border-radius: 34px;
   overflow: hidden;
-  background:
-    radial-gradient(70% 90% at 100% 0%, rgba(47, 91, 255, 0.42), transparent 62%),
-    radial-gradient(50% 60% at 10% 100%, rgba(255, 138, 110, 0.2), transparent 65%),
-    var(--ink);
-  color: #fff;
+  background: linear-gradient(180deg, #274fb0 0%, #1c39bb 100%);
+  color: #fdf3df;
 }
 
+/* The hero's six-pigment swatch strip, stood up as a column of glazed tiles. */
 .cta-band-bars {
   display: flex;
   flex-direction: column;
@@ -2433,7 +2348,7 @@ img {
 .cta-band-bars span {
   flex: 1;
   border-radius: 9px;
-  box-shadow: 0 10px 22px -14px rgba(0, 0, 0, 0.5);
+  box-shadow: inset 0 0 0 1px rgba(253, 243, 223, 0.26);
 }
 
 .cta-band-bars span:first-child {
@@ -2448,7 +2363,7 @@ img {
   max-width: 13ch;
   font-size: clamp(2.3rem, 4.8vw, 4.4rem);
   font-weight: 760;
-  color: #fff;
+  color: #fdf3df;
 }
 
 .cta-band-copy p {
@@ -2456,7 +2371,7 @@ img {
   margin-top: 15px;
   font-size: clamp(0.95rem, 1.15vw, 1.04rem);
   line-height: 1.6;
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(253, 243, 223, 0.72);
 }
 
 .cta-band-actions {
@@ -3810,162 +3725,166 @@ dialog.modal::backdrop {
 /* ---------- Auth page ---------- */
 
 .auth-page {
-  min-height: 74vh;
-  padding-block: clamp(26px, 4.2vw, 56px) clamp(56px, 7vw, 92px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(100vh - var(--header-h) - 160px);
+  padding-block: clamp(28px, 5vw, 64px);
 }
 
-.auth-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
-  gap: clamp(18px, 2.8vw, 36px);
-  align-items: stretch;
-  max-width: 1140px;
+.auth-shell {
+  width: min(100% - 44px, 980px);
   margin-inline: auto;
-}
-
-.auth-art {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 30px;
-  min-height: 640px;
-  padding: clamp(26px, 3.8vw, 46px);
-  border-radius: 34px;
-  overflow: hidden;
-  background:
-    radial-gradient(90% 70% at 100% 0%, rgba(47, 91, 255, 0.55), transparent 62%),
-    radial-gradient(60% 55% at 0% 100%, rgba(255, 138, 110, 0.22), transparent 65%),
-    var(--ink);
-  color: #fff;
-}
-
-.auth-art::before {
-  content: '';
-  position: absolute;
-  top: -90px;
-  right: -100px;
-  width: 320px;
-  height: 320px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.05);
-  pointer-events: none;
-}
-
-.auth-pattern {
-  position: absolute;
-  z-index: 0;
-  display: block;
-  height: auto;
-  pointer-events: none;
-  user-select: none;
-  filter: invert(1);
-  opacity: 0.15;
-}
-
-.auth-pattern-one {
-  top: -64px;
-  right: -78px;
-  width: 330px;
-  transform: rotate(8deg);
-}
-
-.auth-pattern-two {
-  bottom: -74px;
-  left: -68px;
-  width: 280px;
-  opacity: 0.11;
-  transform: rotate(-6deg);
-}
-
-.auth-art.is-signup .auth-pattern-one {
-  top: auto;
-  bottom: -72px;
-  right: -70px;
-  width: 300px;
-  transform: rotate(-8deg);
-}
-
-.auth-art.is-signup .auth-pattern-two {
-  top: -68px;
-  bottom: auto;
-  left: auto;
-  right: -66px;
-  width: 310px;
-  opacity: 0.14;
-  transform: rotate(9deg);
-}
-
-.auth-art-copy,
-.auth-art-strip {
-  position: relative;
-  z-index: 1;
-}
-
-.auth-art-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.09);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: #fff;
-}
-
-.auth-art-badge svg {
-  color: var(--yellow);
-}
-
-.auth-art-copy h2 {
-  margin: 20px 0 14px;
-  font-size: clamp(2.5rem, 4.6vw, 4.1rem);
-  font-weight: 760;
-  color: #fff;
-}
-
-.auth-art-copy p {
-  max-width: 40ch;
-  font-size: 0.95rem;
-  line-height: 1.62;
-  color: rgba(255, 255, 255, 0.7);
-}
-
-.auth-art-strip {
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
-}
-
-.auth-art-caption {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.auth-art-caption span {
-  display: inline-flex;
-  align-items: center;
-  height: 26px;
-  padding: 0 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.09);
-  font-size: 0.67rem;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.78);
+  display: grid;
+  grid-template-columns: 1fr;
 }
 
 .auth-card {
   display: flex;
   flex-direction: column;
-  padding: clamp(24px, 3.3vw, 42px);
+  padding: clamp(26px, 5vw, 38px);
   border: 1px solid var(--line);
-  border-radius: 34px;
+  border-radius: 0 0 30px 30px;
   background: var(--surface);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-md);
+}
+
+/* ---------- Auth: the lajvard side panel ---------- */
+
+.auth-side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: clamp(26px, 3.4vw, 42px);
+  border-radius: 30px 30px 0 0;
+  /* Same lajvard ink as the bento library box. */
+  background: linear-gradient(180deg, #274fb0 0%, #1c39bb 100%);
+  color: #fdf3df;
+}
+
+/* One Sasanian openwork medallion, pearl over lapis — the same watermark
+   treatment the bento library box carries. */
+.auth-side::before {
+  content: '';
+  position: absolute;
+  top: -70px;
+  right: -84px;
+  width: 310px;
+  height: 310px;
+  background: url('/eranshahr/Sasanian Circular Floral Pattern.svg') no-repeat center / contain;
+  filter: invert(1);
+  opacity: 0.14;
+  transform: rotate(8deg);
+  pointer-events: none;
+}
+
+.auth-side-kicker {
+  font: 650 0.72rem/1.5 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #f7d98f;
+}
+
+.auth-side-kicker span {
+  margin: 0 0.7em;
+  color: #f5a38f;
+}
+
+.auth-side-title {
+  max-width: 12ch;
+  margin: 0.35em 0 0.32em;
+  font-size: clamp(1.9rem, 2.7vw, 2.7rem);
+}
+
+.auth-side-sub {
+  max-width: 36ch;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: rgba(253, 243, 223, 0.8);
+}
+
+/* The six lajvard pigments, laid down like the hero's strip. */
+.auth-side-swatches {
+  width: 132px;
+  height: 8px;
+  margin-top: 1.5em;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    #f2c14e 0 16.66%,
+    #1ba6a0 0 33.33%,
+    #1c39bb 0 50%,
+    #b1323f 0 66.66%,
+    #8fae4b 0 83.33%,
+    #fdf3df 0
+  );
+}
+
+.auth-side-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  width: fit-content;
+  margin-top: auto;
+  padding-top: 1.6em;
+  font: 650 0.68rem/1.5 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(253, 243, 223, 0.55);
+  transition: color 0.24s var(--ease);
+}
+
+.auth-side-credit:hover {
+  color: #f7d98f;
+  text-decoration: underline;
+}
+
+@media (min-width: 940px) {
+  .auth-shell {
+    grid-template-columns: 0.92fr 1fr;
+    align-items: stretch;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 30px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .auth-side {
+    min-height: 620px;
+    border-radius: 0;
+  }
+
+  .auth-card {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+.auth-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+/* The kicker's pigment wheel, at rest. */
+.auth-brand-wheel {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: conic-gradient(var(--cobalt) 0 25%, var(--coral) 0 50%, var(--yellow) 0 75%, var(--mint) 0);
+  box-shadow: 0 0 0 3px var(--surface), 0 0 0 4px var(--line-strong);
+  flex: none;
+}
+
+.auth-brand-word {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 750;
+  letter-spacing: -0.05em;
+  line-height: 1;
 }
 
 .auth-switch {
@@ -3973,7 +3892,7 @@ dialog.modal::backdrop {
   align-self: flex-start;
   gap: 2px;
   padding: 4px;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--paper-2);
@@ -4007,13 +3926,13 @@ dialog.modal::backdrop {
 }
 
 .auth-title {
-  font-size: clamp(1.85rem, 3.1vw, 2.55rem);
-  line-height: 1.02;
+  font-size: clamp(1.7rem, 3vw, 2.1rem);
+  line-height: 1.04;
 }
 
 .auth-sub {
   margin-top: 9px;
-  margin-bottom: 22px;
+  margin-bottom: 20px;
   font-size: 0.9rem;
   line-height: 1.55;
   color: var(--muted);
@@ -4054,10 +3973,8 @@ dialog.modal::backdrop {
   align-items: center;
   gap: 12px;
   margin-bottom: 14px;
-  font-size: 0.72rem;
+  font-size: 0.76rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--muted);
 }
 
@@ -4096,21 +4013,10 @@ dialog.modal::backdrop {
 }
 
 .signup-step-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 0.66rem;
-  font-weight: 750;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  font-size: 0.7rem;
+  font-weight: 700;
   color: var(--faint);
   transition: color 0.25s var(--ease);
-}
-
-.signup-step-label i {
-  font-style: normal;
-  font-family: var(--font-mono);
-  font-size: 0.62rem;
 }
 
 .signup-step.is-active .signup-step-bar {
@@ -4154,10 +4060,8 @@ dialog.modal::backdrop {
 
 .signup-review dt {
   flex: none;
-  font-size: 0.7rem;
+  font-size: 0.74rem;
   font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   color: var(--muted);
 }
 
@@ -4186,33 +4090,6 @@ dialog.modal::backdrop {
   padding-inline: 18px;
 }
 
-.demo-box {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px 14px;
-  margin-top: 18px;
-  padding: 13px 14px;
-  border: 1px dashed rgba(16, 16, 20, 0.18);
-  border-radius: 17px;
-  background: var(--paper);
-}
-
-.demo-box strong {
-  display: block;
-  font-size: 0.81rem;
-  font-weight: 750;
-}
-
-.demo-box p {
-  max-width: 31ch;
-  margin-top: 2px;
-  font-size: 0.74rem;
-  line-height: 1.45;
-  color: var(--muted);
-}
-
 .auth-fineprint {
   margin-top: 16px;
   padding-top: 15px;
@@ -4223,7 +4100,6 @@ dialog.modal::backdrop {
 }
 
 .auth-wait {
-  max-width: 520px;
   padding-top: 10px;
 }
 
@@ -4887,34 +4763,6 @@ dialog.modal::backdrop {
     max-width: 48ch;
   }
 
-  .auth-grid {
-    grid-template-columns: minmax(0, 1fr);
-    max-width: 620px;
-  }
-
-  .auth-art {
-    min-height: 0;
-    gap: 0;
-    padding: clamp(24px, 4.5vw, 34px);
-  }
-
-  .auth-art-strip {
-    display: none;
-  }
-
-  .auth-art-copy h2 {
-    margin: 14px 0 9px;
-    font-size: clamp(1.9rem, 5.5vw, 2.7rem);
-  }
-
-  .auth-art-copy h2 br {
-    display: none;
-  }
-
-  .auth-art-copy p {
-    max-width: 52ch;
-  }
-
   .profile-main {
     grid-template-columns: auto minmax(0, 1fr);
     gap: 15px;
@@ -5297,49 +5145,11 @@ dialog.modal::backdrop {
     padding: 24px 20px;
   }
 
-  .bento-ink-art {
-    height: 164px;
-    margin-bottom: 16px;
-  }
-
-  .art-swatch {
-    border-radius: 15px;
-  }
-
-  .art-swatch::after {
-    left: 8px;
-    right: 8px;
-    bottom: 8px;
-    height: 15px;
-    border-radius: 5px;
-  }
-
-  .art-swatch-one {
-    top: 6px;
-    left: 0;
-    width: 31%;
-    height: 146px;
-  }
-
-  .art-swatch-two {
-    top: 38px;
-    left: 25%;
-    width: 25%;
-    height: 112px;
-  }
-
-  .art-swatch-three {
-    top: 16px;
-    left: 47%;
-    width: 22%;
-    height: 102px;
-  }
-
-  .art-swatch-four {
-    top: 52px;
-    left: 67%;
-    width: 18%;
-    height: 86px;
+  .bento-ink::before {
+    top: -52px;
+    right: -58px;
+    width: 230px;
+    height: 230px;
   }
 
   .bento-fresh,
@@ -5464,21 +5274,22 @@ dialog.modal::backdrop {
   }
 
   .auth-page {
-    padding-top: 20px;
+    min-height: 0;
+    padding-top: 8px;
   }
 
   .oauth-grid {
     grid-template-columns: 1fr;
   }
 
-  .auth-card {
-    border-radius: 28px;
-    padding: 22px 18px;
+  .auth-side {
+    border-radius: 26px 26px 0 0;
+    padding: 24px 20px;
   }
 
-  .demo-box {
-    align-items: flex-start;
-    flex-direction: column;
+  .auth-card {
+    border-radius: 0 0 26px 26px;
+    padding: 24px 20px;
   }
 }
 
@@ -5648,12 +5459,10 @@ dialog.modal::backdrop {
     animation: none;
   }
 
-  .kicker-wheel,
-  .live-dot {
+  .kicker-wheel {
     animation: none;
   }
 
-  .art-swatch,
   .gen-bar,
   .gen-bar-hex {
     transition: none;

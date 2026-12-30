@@ -45,10 +45,8 @@ try {
       for (const row of rows) {
         if (table === 'users') {
           const username = String(row.username);
-          row.email = username === 'demo' ? 'demo@raangico' : username + '@seed.invalid';
-          row.password_hash = hashPassword(
-            username === 'demo' ? 'demo1234' : randomBytes(32).toString('hex')
-          );
+          if (!row.email) row.email = username + '@seed.invalid';
+          if (!row.password_hash) row.password_hash = hashPassword(randomBytes(32).toString('hex'));
         }
         const keys = Object.keys(row);
         db.prepare(
@@ -73,6 +71,11 @@ try {
     );
     CREATE INDEX IF NOT EXISTS idx_oauth_accounts_user ON oauth_accounts(user_id);`
   );
+  // Older databases predate the avatar column — add it idempotently.
+  const hasAvatar = db
+    .prepare("SELECT 1 FROM pragma_table_info('users') WHERE name='avatar'")
+    .get();
+  if (!hasAvatar) db.exec('ALTER TABLE users ADD COLUMN avatar TEXT');
   db.prepare('DELETE FROM sessions WHERE expires_at <= ?').run(new Date().toISOString());
   db.exec('COMMIT');
 } catch (error) {
