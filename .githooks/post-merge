@@ -1,0 +1,25 @@
+#!/bin/sh
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+
+CHANGED="$(git diff-tree -r --name-only ORIG_HEAD HEAD 2>/dev/null)"
+
+echo ""
+echo "🚀 post-merge deploy"
+
+if [ -z "$CHANGED" ]; then
+  CHANGED="client/ server/"
+fi
+
+if echo "$CHANGED" | grep -qE '^(client/|version\.json$)'; then
+  sh "$ROOT/deploy/deploy-client.sh" || { echo "❌ client deploy failed"; exit 1; }
+else
+  echo "· client unchanged, skip"
+fi
+
+if echo "$CHANGED" | grep -q '^server/'; then
+  sh "$ROOT/deploy/deploy-server.sh" || { echo "❌ server deploy failed"; exit 1; }
+else
+  echo "· server unchanged, skip"
+fi
+
+echo "✅ deploy done"

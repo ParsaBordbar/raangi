@@ -27,13 +27,20 @@ interface RequestOptions {
   signal?: AbortSignal;
 }
 
+/**
+ * Absolute API origin for the split deployment: the client is served from
+ * raangi.ir (GitHub Pages) while the API lives on api.raangi.ir. Empty in
+ * dev, where the Vite proxy keeps everything same-origin.
+ */
+export const API_BASE: string = import.meta.env.VITE_API_URL ?? '';
+
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = 'GET', body, signal } = options;
   let response: Response;
   try {
-    response = await fetch(`/api${path}`, {
+    response = await fetch(`${API_BASE}/api${path}`, {
       method,
-      credentials: 'same-origin',
+      credentials: 'include',
       signal,
       headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),

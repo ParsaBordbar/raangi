@@ -26,6 +26,12 @@ if (existsSync(envFile)) {
 const isProd = process.env.NODE_ENV === 'production';
 const port = Number(process.env.PORT ?? 8787);
 const oauthBaseUrl = process.env.OAUTH_BASE_URL || `http://localhost:${port}`;
+const corsOrigins = (
+  process.env.CORS_ORIGINS || 'http://localhost:5173,https://raangi.ir,https://www.raangi.ir'
+)
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 const oauthCookieBase = {
   httpOnly: true,
   secure: isProd,
@@ -51,10 +57,15 @@ export const config = {
     base: {
       httpOnly: true,
       secure: isProd,
-      sameSite: 'lax' as const,
+      // Cross-site in production: the client on raangi.ir authenticates
+      // against api.raangi.ir, which needs SameSite=None; Secure rides along.
+      sameSite: isProd ? ('none' as const) : ('lax' as const),
       path: '/',
     },
     maxAge: 30 * 86400000,
+  },
+  cors: {
+    origins: corsOrigins,
   },
   rateLimit: {
     windowMs: 60_000,
