@@ -8,6 +8,10 @@ import { useToast } from '../context/ToastContext';
 
 type Mode = 'signin' | 'signup';
 
+// TEMPORARILY DISABLED: email/password sign-in and sign-up. OAuth only for now.
+// Flip to true to bring the email forms back (planned for next session).
+const EMAIL_AUTH_ENABLED = false;
+
 const USERNAME_RE = /^[a-z0-9][a-z0-9_.]{2,19}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const SIGNUP_STEPS = ['Profile', 'Account', 'Review'] as const;
@@ -245,38 +249,43 @@ export function AuthPage() {
             </button>
           </div>
 
-          <h1 className="auth-title display">{isSignup ? signupCopy.title : 'Welcome back.'}</h1>
+          <h1 className="auth-title display">
+            {isSignup ? (EMAIL_AUTH_ENABLED ? signupCopy.title : 'Create your profile.') : 'Welcome back.'}
+          </h1>
           <p className="auth-sub">
-            {isSignup ? signupCopy.sub : 'Sign in to add colors, save palettes and give a little love.'}
+            {isSignup
+              ? EMAIL_AUTH_ENABLED
+                ? signupCopy.sub
+                : 'Continue with Google or GitHub to start sharing colors and palettes.'
+              : 'Sign in to add colors, save palettes and give a little love.'}
           </p>
 
-          {(!isSignup || signupStep === 1) && (
+          <div className="oauth-grid">
+            <button
+              type="button"
+              className="btn btn-oauth"
+              onClick={() => startOAuth('google')}
+              disabled={submitting}
+            >
+              <GoogleLogo size={18} weight="bold" aria-hidden="true" />
+              Continue with Google
+            </button>
+            <button
+              type="button"
+              className="btn btn-oauth"
+              onClick={() => startOAuth('github')}
+              disabled={submitting}
+            >
+              <GithubLogo size={18} weight="bold" aria-hidden="true" />
+              Continue with GitHub
+            </button>
+          </div>
+
+          {EMAIL_AUTH_ENABLED && (
             <>
-              <div className="oauth-grid">
-                <button
-                  type="button"
-                  className="btn btn-oauth"
-                  onClick={() => startOAuth('google')}
-                  disabled={submitting}
-                >
-                  <GoogleLogo size={18} weight="bold" aria-hidden="true" />
-                  Continue with Google
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-oauth"
-                  onClick={() => startOAuth('github')}
-                  disabled={submitting}
-                >
-                  <GithubLogo size={18} weight="bold" aria-hidden="true" />
-                  Continue with GitHub
-                </button>
-              </div>
               <div className="auth-divider">
                 <span>or use email</span>
               </div>
-            </>
-          )}
 
           {isSignup && (
             <ol className="signup-steps" aria-label={`Sign up step ${signupStep} of ${SIGNUP_STEPS.length}`}>
@@ -479,6 +488,8 @@ export function AuthPage() {
               </button>
             </div>
           </form>
+            </>
+          )}
 
           <p className="auth-fineprint">
             {isSignup
