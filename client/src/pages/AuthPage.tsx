@@ -48,7 +48,14 @@ export function AuthPage() {
   const next = safeNext(searchParams.get('next'));
   const isSignup = mode === 'signup';
 
-  usePageTitle(isSignup ? 'Create your profile — Raangi' : 'Sign in — Raangi');
+  // One merged card while email auth is off: sign-in and sign-up are the same
+  // OAuth flow, so the mode param no longer changes the card.
+  const merged = !EMAIL_AUTH_ENABLED;
+  const showSwitch = !merged;
+
+  usePageTitle(
+    merged ? 'Sign in or create your account — Raangi' : isSignup ? 'Create your profile — Raangi' : 'Sign in — Raangi'
+  );
 
   const [name, setName] = useState('');
   const [username, setUsername] = useState('');
@@ -228,36 +235,38 @@ export function AuthPage() {
             <span className="auth-brand-word">Raangi</span>
           </div>
 
-          <div className="auth-switch" role="tablist" aria-label="Account options">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={!isSignup}
-              className={`auth-switch-btn${!isSignup ? ' is-active' : ''}`}
-              onClick={() => switchMode('signin')}
-            >
-              Sign in
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={isSignup}
-              className={`auth-switch-btn${isSignup ? ' is-active' : ''}`}
-              onClick={() => switchMode('signup')}
-            >
-              Create account
-            </button>
-          </div>
+          {showSwitch && (
+            <div className="auth-switch" role="tablist" aria-label="Account options">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!isSignup}
+                className={`auth-switch-btn${!isSignup ? ' is-active' : ''}`}
+                onClick={() => switchMode('signin')}
+              >
+                Sign in
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={isSignup}
+                className={`auth-switch-btn${isSignup ? ' is-active' : ''}`}
+                onClick={() => switchMode('signup')}
+              >
+                Create account
+              </button>
+            </div>
+          )}
 
           <h1 className="auth-title display">
-            {isSignup ? (EMAIL_AUTH_ENABLED ? signupCopy.title : 'Create your profile.') : 'Welcome back.'}
+            {merged ? 'Welcome to Raangi.' : isSignup ? signupCopy.title : 'Welcome back.'}
           </h1>
           <p className="auth-sub">
-            {isSignup
-              ? EMAIL_AUTH_ENABLED
+            {merged
+              ? 'Continue with Google or GitHub — sign in or create your account in one step.'
+              : isSignup
                 ? signupCopy.sub
-                : 'Continue with Google or GitHub to start sharing colors and palettes.'
-              : 'Sign in to add colors, save palettes and give a little love.'}
+                : 'Sign in to add colors, save palettes and give a little love.'}
           </p>
 
           <div className="oauth-grid">
@@ -492,9 +501,11 @@ export function AuthPage() {
           )}
 
           <p className="auth-fineprint">
-            {isSignup
-              ? 'Your email stays private. Colors and palettes you share are public, credited to your username, and free for anyone to use.'
-              : 'Everything you add is public and credited to your username. Your email stays private.'}
+            {merged
+              ? 'Your email stays private. Everything you add is public, credited to your username, and free for anyone to use.'
+              : isSignup
+                ? 'Your email stays private. Colors and palettes you share are public, credited to your username, and free for anyone to use.'
+                : 'Everything you add is public and credited to your username. Your email stays private.'}
           </p>
         </div>
       </div>
