@@ -42,7 +42,7 @@
 .tis-location, .tis-foot a { font: 650 .74rem/1.5 monospace; text-transform: uppercase; letter-spacing: .12em; }
 .tis-location { color: #f7d98f; }
 .tis-location span { margin: 0 .7em; color: #f5a38f; }
-.tis-copy h1 { margin: .2em 0 .32em; font: 500 clamp(4.5rem, 8.6vw, 9.5rem)/.87 Georgia, serif; letter-spacing: -.075em; }
+.tis-copy h1 { margin: .2em 0 .32em; font: 500 clamp(4.5rem, 8.6vw, 9.5rem)/1.05 Georgia, serif; letter-spacing: -.075em; }
 .tis-copy h1 i { color: #f5c95d; }
 .tis-sub { max-width: 46ch; margin: 0 0 1.6em; font-size: clamp(1rem, 1.5vw, 1.15rem); line-height: 1.6; color: rgba(253, 243, 223, .82); }
 @media (max-width: 700px) {
