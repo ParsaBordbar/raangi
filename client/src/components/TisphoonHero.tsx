@@ -84,7 +84,7 @@ export function TisphoonHero() {
         </div>
       </div>
       <div className="tis-foot shell">
-        <a href="#home-generator"><ArrowDown aria-hidden="true" /> Scroll to mix a palette</a>
+        <Link to="/generator"><ArrowDown aria-hidden="true" /> Mix a palette</Link>
         <span className="tis-swatches" aria-hidden="true" />
       </div>
     </section>

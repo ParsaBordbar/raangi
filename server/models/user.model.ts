@@ -103,12 +103,21 @@ export function profileFor(user: UserRow, privateFields = false): UserProfile {
 }
 
 export function listCreators(): CreatorSummary[] {
+  // Featured shelf on the landing page:
+  // - raangi first, parsabordbar second (always pinned).
+  // - Everyone else must have added at least one color or palette to appear.
   return all<CreatorSummary>(
     `SELECT username,name,avatar,
       (SELECT count(*) FROM colors WHERE created_by=u.id) AS colors,
       (SELECT count(*) FROM palettes WHERE created_by=u.id) AS palettes
       FROM users u
-      ORDER BY (colors+palettes) DESC,username
+      WHERE username IN ('raangi','parsabordbar') OR (colors+palettes) > 0
+      ORDER BY CASE username
+          WHEN 'raangi' THEN 0
+          WHEN 'parsabordbar' THEN 1
+          ELSE 2
+        END,
+        (colors+palettes) DESC,username
       LIMIT 12`
   );
 }

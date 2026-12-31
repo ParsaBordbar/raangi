@@ -9,7 +9,8 @@ import { GEN_MODES } from '../lib/generator';
 import { usePageTitle } from '../lib/hooks';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { PaletteGenerator } from '../components/PaletteGenerator';
+// Generator no longer lives on the landing page — it has its own page at /generator.
+// import { PaletteGenerator } from '../components/PaletteGenerator';
 import { PaletteCard } from '../components/PaletteCard';
 import { PaletteDetailDialog } from '../components/PaletteDetailDialog';
 import { TisphoonHero } from '../components/TisphoonHero';
@@ -109,9 +110,10 @@ export function HomePage() {
   return (
     <>
       <TisphoonHero />
-      <div id="home-generator" className="shell">
+      {/* The inline generator moved to its own page (/generator). Landing URL stays raangi.ir. */}
+      {/* <div id="home-generator" className="shell">
         <PaletteGenerator />
-      </div>
+      </div> */}
 
       <section className="section home-palettes" aria-labelledby="home-palettes-title">
         <div className="shell">
