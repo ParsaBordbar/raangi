@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/plus-jakarta-sans';
 import '@fontsource-variable/jetbrains-mono';
+import '@fontsource-variable/vazirmatn';
 import './index.css';
 import App from './App';
 import { AuthProvider } from './context/AuthContext';

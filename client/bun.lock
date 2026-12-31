@@ -8,6 +8,7 @@
         "@fontsource-variable/bricolage-grotesque": "^6.0.2",
         "@fontsource-variable/jetbrains-mono": "^6.0.1",
         "@fontsource-variable/plus-jakarta-sans": "^6.0.1",
+        "@fontsource-variable/vazirmatn": "^6.0.2",
         "@phosphor-icons/react": "^2.1.10",
         "gsap": "^3.15.1",
         "react": "^19.3.1",
@@ -33,6 +34,8 @@
     "@fontsource-variable/jetbrains-mono": ["@fontsource-variable/jetbrains-mono@6.0.1", "", {}, "sha512-pEUszzkFWBr/FrxImOcZTdfCiTFD1iZZzgQUfz78UpTJdCBpvJvixxseHjzBzlwPRW31JtKlJ8xT7jCurnUqOg=="],
 
     "@fontsource-variable/plus-jakarta-sans": ["@fontsource-variable/plus-jakarta-sans@6.0.1", "", {}, "sha512-aDylK8dyqBBlWfWOppGKFknDvS74qmDEck9b1GhefMFNfVz8pqGgmIsun+QIKKiUgmBu2cPc25jK88GtdiZ0uQ=="],
+
+    "@fontsource-variable/vazirmatn": ["@fontsource-variable/vazirmatn@6.0.2", "", {}, "sha512-pK+0GQm7JwgTvaSZr66r96gPh4kr34vSBoE73Yh0w03VVKeIJnBWaEaLiphGL/tRt2/UaXlsq1z+CraEuBxlIA=="],
 
     "@jridgewell/gen-mapping": ["@jridgewell/gen-mapping@0.3.13", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.5.0", "@jridgewell/trace-mapping": "^0.3.24" } }, "sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA=="],
 

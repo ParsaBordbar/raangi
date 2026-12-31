@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { EnvelopeSimple } from '@phosphor-icons/react';
 import { Logo } from './Logo';
 
 export function Footer() {
@@ -19,6 +20,7 @@ export function Footer() {
           <h3>Community</h3>
           <Link to="/colors?add=1">Add a color</Link>
           <Link to="/auth?mode=signup">Create a profile</Link>
+          <Link to="/contact">Contact us</Link>
         </div>
         <div className="footer-col">
           <h3>Good to know</h3>
@@ -29,6 +31,18 @@ export function Footer() {
       </div>
       <div className="shell footer-bottom">
         <span>© {new Date().getFullYear()} Raangi</span>
+        <div className="footer-contact">
+          <Link to="/credits" className="footer-credits">
+            Contribution
+          </Link>
+          <a
+            className="footer-contact-icon"
+            href="mailto:parsab71@gmail.com"
+            aria-label="Email Raangi"
+          >
+            <EnvelopeSimple size={18} weight="bold" aria-hidden="true" />
+          </a>
+        </div>
         <span className="footer-note">
           <i aria-hidden="true" /> Made for color lovers everywhere
         </span>

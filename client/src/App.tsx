@@ -9,6 +9,8 @@ import { ColorsPage } from './pages/ColorsPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { AuthPage } from './pages/AuthPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { CreditsPage } from './pages/CreditsPage';
+import { ContactPage } from './pages/ContactPage';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -34,6 +36,8 @@ export default function App() {
           <Route path="/colors" element={<ColorsPage />} />
           <Route path="/auth" element={<AuthPage />} />
           <Route path="/u/:username" element={<ProfilePage />} />
+          <Route path="/credits" element={<CreditsPage />} />
+          <Route path="/contact" element={<ContactPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>

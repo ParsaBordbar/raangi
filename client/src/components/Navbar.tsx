@@ -21,6 +21,7 @@ const LINKS = [
   { to: '/generator', label: 'Generator' },
   { to: '/palettes', label: 'Palettes' },
   { to: '/colors', label: 'Colors' },
+  { to: '/contact', label: 'Contact' },
 ];
 
 function useDesktopLayout() {
